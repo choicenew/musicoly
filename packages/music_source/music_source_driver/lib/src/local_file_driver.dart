@@ -1,26 +1,41 @@
+import 'package:metadata_god/metadata_god.dart';
 import 'package:music_source_protocol/music_source_protocol.dart';
 
 class LocalFileDriver implements TrackSourceDriver {
   @override
-  String get platformId => 'local';
+  String get platformId => MusicPlatformType.local.id;
 
   @override
-  String get platformName => 'Local Files';
+  String get platformName => MusicPlatformType.local.displayName;
 
   @override
-  Future<void> initialize() async {}
+  Future<void> initialize() async {
+    MetadataGod.initialize();
+  }
 
   @override
   Future<bool> isAvailable() async => true;
 
   @override
   Future<TrackEntity?> getTrackDetails(String trackId) async {
-    return TrackEntity(
-      id: trackId,
-      platform: platformId,
-      name: 'Local Audio File',
-      durationMs: 240000,
-    );
+    try {
+      final metadata = await MetadataGod.readMetadata(file: trackId);
+      return TrackEntity(
+        id: trackId,
+        platform: platformId,
+        name: metadata.title ?? 'Unknown Title',
+        artistName: metadata.artist ?? 'Unknown Artist',
+        albumName: metadata.album,
+        durationMs: metadata.duration?.inMilliseconds ?? 0,
+      );
+    } catch (e) {
+      return TrackEntity(
+        id: trackId,
+        platform: platformId,
+        name: 'Local Audio File',
+        durationMs: 0,
+      );
+    }
   }
 
   @override

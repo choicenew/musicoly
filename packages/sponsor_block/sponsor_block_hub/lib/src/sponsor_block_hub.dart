@@ -1,18 +1,26 @@
-import 'package:sponsor_block_driver/sponsor_block_driver.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sponsor_block_driver/src/sponsor_block_api_driver.dart';
 import 'package:sponsor_block_protocol/sponsor_block_protocol.dart';
 
 class SponsorBlockHub {
-  final SponsorBlockApiDriver _driver = SponsorBlockApiDriver();
-  bool _enabled = true;
+  final SponsorBlockApiDriver _apiDriver = SponsorBlockApiDriver();
+  final Set<String> enabledCategories = {'sponsor', 'selfpromo', 'interaction', 'intro', 'outro'};
 
-  bool get enabled => _enabled;
-
-  void setEnabled(bool enabled) {
-    _enabled = enabled;
+  Future<List<SponsorSegmentEntity>> getFilteredSegments(String videoId) async {
+    try {
+      final segments = await _apiDriver.getSegments(videoId);
+      return segments.where((seg) => enabledCategories.contains(seg.category)).toList();
+    } catch (e) {
+      debugPrint('SponsorBlock Hub error: $e');
+      return [];
+    }
   }
 
-  Future<List<SponsorSegmentEntity>> fetchSegments(String videoId) async {
-    if (!_enabled) return [];
-    return _driver.getSegments(videoId);
+  void toggleCategory(String category, bool enabled) {
+    if (enabled) {
+      enabledCategories.add(category);
+    } else {
+      enabledCategories.remove(category);
+    }
   }
 }

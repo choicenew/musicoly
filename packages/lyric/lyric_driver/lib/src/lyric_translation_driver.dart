@@ -1,11 +1,20 @@
-import 'package:flutter/foundation.dart';
+import 'package:lyric_protocol/lyric_protocol.dart';
 
-/// Namida & OuterTune Style Lyric Translation & Romanization/Pinyin Converter
+/// OuterTune Inspired Lyric Translation & Romanization Driver
 class LyricTranslationDriver {
-  /// 将中文字幕转换为拼音标注或生成日文罗马音 (Romaji)
-  Future<String> convertToRomanization(String originalText) async {
-    // 模拟拼音/罗马音转换
-    await Future.delayed(const Duration(milliseconds: 100));
-    return 'pinyin_or_romaji_for_$originalText';
+  List<LyricLineEntity> alignTranslation({
+    required List<LyricLineEntity> originalLines,
+    required List<LyricLineEntity> translatedLines,
+  }) {
+    // Match timestamps and attach translation/romanization text
+    return originalLines.map((original) {
+      final match = translatedLines.cast<LyricLineEntity?>().firstWhere(
+            (t) => t?.startTime == original.startTime,
+            orElse: () => null,
+          );
+      return original.copyWith(
+        translation: match?.text,
+      );
+    }).toList();
   }
 }

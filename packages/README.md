@@ -39,12 +39,26 @@ packages/
 │   ├── storage_backup_connector
 │   └── storage_backup_ui     # 缓存管理与备份还原 UI
 │
-└── player_effects/           # 音效与 DSP 特效微包集群
-    ├── player_effects_protocol
-    ├── player_effects_driver # 10段均衡器、Bass Boost、AI人声消除、3D空间音频
-    ├── player_effects_hub
-    ├── player_effects_connector
-    └── player_effects_ui     # 音效控制面板、Canvas 粒子画布动效 UI
+├── player_effects/           # 音效与 DSP 特效微包集群
+│   ├── player_effects_protocol
+│   ├── player_effects_driver # 10段均衡器、Bass Boost、AI人声消除、3D空间音频
+│   ├── player_effects_hub
+│   ├── player_effects_connector
+│   └── player_effects_ui     # 音效控制面板、Canvas 粒子画布动效 UI
+│
+├── sponsor_block/            # SponsorBlock 去广告与赞助段跳过微包集群
+│   ├── sponsor_block_protocol
+│   ├── sponsor_block_driver  # YouTube SponsorBlock API 驱动
+│   ├── sponsor_block_hub
+│   ├── sponsor_block_connector
+│   └── sponsor_block_ui      # 广告段配置与跳过偏好设置 UI
+│
+└── tag_editor/               # ID3 标签与元数据编辑微包集群
+    ├── tag_editor_protocol
+    ├── tag_editor_driver     # 本地音频文件标签解析与写入驱动
+    ├── tag_editor_hub
+    ├── tag_editor_connector
+    └── tag_editor_ui         # ID3 标签编辑器弹窗与批量修改 UI
 ```
 
 ## 🛠️ 依赖治理准则

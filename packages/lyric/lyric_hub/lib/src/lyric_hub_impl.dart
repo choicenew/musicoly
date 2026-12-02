@@ -4,6 +4,7 @@ import 'package:lyric_protocol/lyric_protocol.dart';
 
 class LyricHubImpl {
   final LinkedHashMap<String, List<LyricLineEntity>> _cache = LinkedHashMap();
+  final int maxCacheSize = 100;
   final List<LyricSourceDriver> _drivers = [];
 
   void registerDriver(LyricSourceDriver driver) {
@@ -18,12 +19,26 @@ class LyricHubImpl {
     }
 
     for (var driver in _drivers) {
-      final lines = await driver.fetchLyrics(trackId, trackName: trackName, artistName: artistName);
-      if (lines.isNotEmpty) {
-        _cache[trackId] = lines;
-        return lines;
+      try {
+        final lines = await driver.fetchLyrics(trackId, trackName: trackName, artistName: artistName);
+        if (lines.isNotEmpty) {
+          _addToCache(trackId, lines);
+          return lines;
+        }
+      } catch (e) {
+        debugPrint('Lyric driver ${driver.providerId} error: $e');
       }
     }
-    return [];
+    return [
+      const LyricLineEntity(startTime: Duration.zero, text: 'No lyrics available')
+    ];
+  }
+
+  void _addToCache(String trackId, List<LyricLineEntity> lines) {
+    if (_cache.length >= maxCacheSize) {
+      final oldestKey = _cache.keys.first;
+      _cache.remove(oldestKey);
+    }
+    _cache[trackId] = lines;
   }
 }
