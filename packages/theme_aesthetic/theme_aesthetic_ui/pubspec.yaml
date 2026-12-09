@@ -1,0 +1,13 @@
+name: theme_aesthetic_ui
+description: UI widgets for macOS Glass, YesPlay Album Cards, and Juicy Physics Interactions
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  theme_aesthetic_protocol:
+    path: ../theme_aesthetic_protocol

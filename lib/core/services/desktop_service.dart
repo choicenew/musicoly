@@ -201,6 +201,10 @@ class DesktopService extends BaseService with TrayListener, WindowListener {
         key: 'show_window',
         label: 'Show Window',
       ),
+      MenuItem(
+        key: 'toggle_mini_player',
+        label: _isMiniPlayer ? 'Exit Mini Player' : 'Mini Player Mode',
+      ),
       MenuItem.separator(),
       MenuItem(
         key: 'play_pause',
@@ -243,6 +247,9 @@ class DesktopService extends BaseService with TrayListener, WindowListener {
       case 'show_window':
         windowManager.show();
         windowManager.focus();
+        break;
+      case 'toggle_mini_player':
+        await toggleMiniPlayer();
         break;
       case 'play_pause':
         if (playerService != null) {

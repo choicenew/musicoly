@@ -1,0 +1,13 @@
+name: visual_stage_driver
+description: AGSL Shader, FFT Audio Spectrum, and 3D Particle Renderers
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  visual_stage_protocol:
+    path: ../visual_stage_protocol

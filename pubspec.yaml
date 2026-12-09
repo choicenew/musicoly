@@ -206,6 +206,39 @@ dependencies:
   tag_editor_ui:
     path: packages/tag_editor/tag_editor_ui
 
+  theme_aesthetic_protocol:
+    path: packages/theme_aesthetic/theme_aesthetic_protocol
+  theme_aesthetic_driver:
+    path: packages/theme_aesthetic/theme_aesthetic_driver
+  theme_aesthetic_hub:
+    path: packages/theme_aesthetic/theme_aesthetic_hub
+  theme_aesthetic_connector:
+    path: packages/theme_aesthetic/theme_aesthetic_connector
+  theme_aesthetic_ui:
+    path: packages/theme_aesthetic/theme_aesthetic_ui
+
+  visual_stage_protocol:
+    path: packages/visual_stage/visual_stage_protocol
+  visual_stage_driver:
+    path: packages/visual_stage/visual_stage_driver
+  visual_stage_hub:
+    path: packages/visual_stage/visual_stage_hub
+  visual_stage_connector:
+    path: packages/visual_stage/visual_stage_connector
+  visual_stage_ui:
+    path: packages/visual_stage/visual_stage_ui
+
+  desktop_kit_protocol:
+    path: packages/desktop_kit/desktop_kit_protocol
+  desktop_kit_driver:
+    path: packages/desktop_kit/desktop_kit_driver
+  desktop_kit_hub:
+    path: packages/desktop_kit/desktop_kit_hub
+  desktop_kit_connector:
+    path: packages/desktop_kit/desktop_kit_connector
+  desktop_kit_ui:
+    path: packages/desktop_kit/desktop_kit_ui
+
 
 
 

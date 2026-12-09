@@ -1,0 +1,15 @@
+name: desktop_kit_connector
+description: Host application connector for Desktop Kit Integration
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  desktop_kit_hub:
+    path: ../desktop_kit_hub
+  desktop_kit_driver:
+    path: ../desktop_kit_driver

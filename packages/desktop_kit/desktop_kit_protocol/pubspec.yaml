@@ -1,0 +1,11 @@
+name: desktop_kit_protocol
+description: Contracts for Desktop Mini Player and System Drawer Controls
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter

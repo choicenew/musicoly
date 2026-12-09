@@ -1,0 +1,14 @@
+name: visual_stage_hub
+description: State management hub for 3D Visual Stage and Kinetic Lyric Sync
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: any
+  visual_stage_protocol:
+    path: ../visual_stage_protocol

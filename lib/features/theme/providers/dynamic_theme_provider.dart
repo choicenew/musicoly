@@ -6,7 +6,19 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'dynamic_theme_provider.g.dart';
 
-/// 动态主题状态 - 存储从封面提取的颜色
+/// 皮肤预设模式 (Skin Presets)
+enum ThemeSkinPreset {
+  dynamic('封面自适应 (Dynamic)', null),
+  amoledMidnight('AMOLED 纯黑 (Midnight)', Color(0xFF000000)),
+  retroVinyl('复古黑胶 (Retro Vinyl)', Color(0xFF1C1A17)),
+  neonCyberpunk('赛博朋克 (Neon Cyber)', Color(0xFF0D0221));
+
+  final String label;
+  final Color? primaryColor;
+  const ThemeSkinPreset(this.label, this.primaryColor);
+}
+
+/// 动态主题状态 - 存储从封面提取的颜色或选中的预设
 @riverpod
 class DynamicThemeNotifier extends _$DynamicThemeNotifier {
   @override

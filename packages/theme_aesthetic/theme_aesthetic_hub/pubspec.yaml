@@ -1,0 +1,14 @@
+name: theme_aesthetic_hub
+description: State management hub for Aesthetic Themes and Micro-Interactions
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: any
+  theme_aesthetic_protocol:
+    path: ../theme_aesthetic_protocol

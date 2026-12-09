@@ -1,0 +1,15 @@
+name: theme_aesthetic_connector
+description: Host application connector and route Tokens integration for Aesthetic Themes
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  theme_aesthetic_hub:
+    path: ../theme_aesthetic_hub
+  theme_aesthetic_driver:
+    path: ../theme_aesthetic_driver

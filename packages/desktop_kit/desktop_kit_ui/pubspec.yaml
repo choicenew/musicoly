@@ -1,0 +1,13 @@
+name: desktop_kit_ui
+description: Floating macOS Capsule Controller and Floating Mini Player UI
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  desktop_kit_protocol:
+    path: ../desktop_kit_protocol

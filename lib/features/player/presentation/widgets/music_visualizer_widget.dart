@@ -80,3 +80,54 @@ class _MusicVisualizerWidgetState extends State<MusicVisualizerWidget>
     );
   }
 }
+
+/// Canvas 级全屏/全宽度音频波形频谱律动组件 (Waveform Visualizer Canvas)
+class WaveformVisualizerCanvas extends CustomPainter {
+  final double animationValue;
+  final bool isPlaying;
+  final Color primaryColor;
+  final int barCount;
+
+  WaveformVisualizerCanvas({
+    required this.animationValue,
+    required this.isPlaying,
+    this.primaryColor = Colors.greenAccent,
+    this.barCount = 24,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..shader = LinearGradient(
+        colors: [primaryColor.withValues(alpha: 0.8), primaryColor.withValues(alpha: 0.2)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..style = PaintingStyle.fill;
+
+    final barWidth = size.width / (barCount * 1.5);
+    final gap = barWidth * 0.5;
+
+    for (int i = 0; i < barCount; i++) {
+      final x = i * (barWidth + gap);
+      final factor = (i + 1) * 0.5;
+      final wave = math.sin((animationValue * math.pi * 2) + factor).abs();
+      final barHeight = isPlaying ? (size.height * 0.15 + wave * size.height * 0.75) : 4.0;
+      final y = size.height - barHeight;
+
+      final RRect rect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(x, y, barWidth, barHeight),
+        const Radius.circular(3),
+      );
+
+      canvas.drawRRect(rect, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant WaveformVisualizerCanvas oldDelegate) {
+    return oldDelegate.animationValue != animationValue ||
+        oldDelegate.isPlaying != isPlaying ||
+        oldDelegate.primaryColor != primaryColor;
+  }
+}

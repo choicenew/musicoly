@@ -13,11 +13,14 @@ import 'package:pyro_music/features/player/services/player_service.dart';
 import 'package:pyro_music/features/track_source/contracts/track_source_contract.dart';
 import 'package:pyro_music/core/services/equalizer_service.dart';
 import 'package:pyro_music/core/database/isar/entities/track_entity.dart';
+import 'package:audio_player_hub/audio_player_hub.dart';
+import 'package:audio_player_driver/audio_player_driver.dart';
 import 'package:pyro_music/core/services/base_service.dart';
 
 /// 播放服务实现 - 使用 just_audio
 class PlaybackServiceImpl extends BaseService implements PlayerService {
   final AndroidEqualizer _equalizer = AndroidEqualizer();
+  final AudioFadeController _fadeController = AudioFadeController();
   late final AudioPlayer _player;
   final ConcatenatingAudioSource _playlist = ConcatenatingAudioSource(children: []);
   final ServiceRegistry _serviceRegistry = ServiceRegistry();
@@ -288,13 +291,33 @@ class PlaybackServiceImpl extends BaseService implements PlayerService {
   }
 
   @override
-  Future<void> pause() async => await _player.pause();
+  Future<void> pause() async {
+    await _fadeController.fadeOut(
+      setVolume: _player.setVolume,
+      startVolume: _player.volume,
+    );
+    await _player.pause();
+    await _player.setVolume(1.0);
+  }
 
   @override
-  Future<void> resume() async => await _player.play();
+  Future<void> resume() async {
+    await _player.play();
+    await _fadeController.fadeIn(
+      setVolume: _player.setVolume,
+      targetVolume: 1.0,
+    );
+  }
 
   @override
-  Future<void> stop() async => await _player.stop();
+  Future<void> stop() async {
+    await _fadeController.fadeOut(
+      setVolume: _player.setVolume,
+      startVolume: _player.volume,
+    );
+    await _player.stop();
+    await _player.setVolume(1.0);
+  }
 
   @override
   Future<void> seekTo(Duration position) async => await _player.seek(position);
@@ -539,22 +562,17 @@ class PlaybackServiceImpl extends BaseService implements PlayerService {
       throw Exception('Failed to get playable URL for track: $trackId');
     }
 
-    // 3. 创建 AudioSource
-    if (url.startsWith('file://')) {
-      return AudioSource.file(
-        url.replaceFirst('file://', ''),
-        tag: trackId,
-      );
-    }
-    
-    return AudioSource.uri(
-      Uri.parse(url),
-      tag: trackId, // 简单使用 ID 作为 tag，或者封装更复杂的 Metadata
+    // 3. 使用 AudioStreamProxySource 挂载代理与边听边存缓存
+    return await AudioStreamProxySource.createAudioSource(
+      url: url,
+      tag: trackId,
+      localPath: track.localPath,
     );
   }
 
   @override
   Future<void> dispose() async {
+    _fadeController.dispose();
     await _playerStateSubscription?.cancel();
     await _positionSubscription?.cancel();
     await _bufferedPositionSubscription?.cancel();

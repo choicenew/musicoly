@@ -13,6 +13,18 @@ class LocalScannerService extends BaseService {
   bool _isScanning = false;
   bool get isScanning => _isScanning;
 
+  final Set<String> _blacklistedFolderNames = {
+    'android',
+    'telegram',
+    'whatsapp',
+    'voice',
+    'recordings',
+    'ringtone',
+    'ringtones',
+    'notifications',
+    'alarms',
+  };
+
   @override
   String get serviceId => 'local_scanner';
 
@@ -92,8 +104,15 @@ class LocalScannerService extends BaseService {
   Future<void> _scanDirectory(Directory dir, Isar isar) async {
     await for (final entity in dir.list(recursive: true, followLinks: false)) {
       if (entity is File) {
+        final pathLower = entity.path.toLowerCase();
+        
+        // 1. 黑名单路径校验
+        if (_blacklistedFolderNames.any((folder) => pathLower.contains('/$folder/'))) {
+          continue;
+        }
+
         final ext = p.extension(entity.path).toLowerCase();
-        if (['.mp3', '.m4a', '.flac', '.wav'].contains(ext)) {
+        if (['.mp3', '.m4a', '.flac', '.wav', '.ogg', '.opus', '.aac'].contains(ext)) {
           await _processFile(entity, isar);
         }
       }
@@ -107,15 +126,22 @@ class LocalScannerService extends BaseService {
       if (existing != null) return;
 
       final metadata = await MetadataGod.readMetadata(file: file.path);
+
+      // 2. 过滤小于 15 秒的短音频/系统提示音
+      final durationMs = metadata.duration?.inMilliseconds ?? 0;
+      if (durationMs > 0 && durationMs < 15000) {
+        debugPrint('Skipped short audio (${durationMs}ms): ${file.path}');
+        return;
+      }
       
       final track = TrackEntity()
         ..trackId = 'local_${DateTime.now().microsecondsSinceEpoch}_${file.path.hashCode}'
         ..name = metadata.title ?? p.basenameWithoutExtension(file.path)
         ..artistNames = [metadata.artist ?? 'Unknown Artist']
         ..albumName = metadata.album
-        ..durationMs = metadata.duration?.inMilliseconds ?? 0
+        ..durationMs = durationMs
         ..localPath = file.path
-        ..imageUrl = null; // Local images are harder to extract directly to URL
+        ..imageUrl = null;
 
       await isar.writeTxn(() async {
         await isar.trackEntitys.put(track);

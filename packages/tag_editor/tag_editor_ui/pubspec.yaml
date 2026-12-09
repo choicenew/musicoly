@@ -11,3 +11,5 @@ dependencies:
     sdk: flutter
   tag_editor_hub:
     path: ../tag_editor_hub
+  tag_editor_protocol:
+    path: ../tag_editor_protocol

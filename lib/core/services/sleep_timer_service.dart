@@ -46,6 +46,11 @@ class SleepTimerService extends BaseService {
       } else {
         _remainingTime = _remainingTime! - const Duration(seconds: 1);
         _remainingTimeController.add(_remainingTime);
+
+        // 倒计时最后 15 秒触发音量平滑渐隐 (15s Smooth Fade-out)
+        if (_remainingTime!.inSeconds <= 15 && _remainingTime!.inSeconds > 0) {
+          _applyFadeOutRatio(_remainingTime!.inSeconds / 15.0);
+        }
       }
     });
   }
@@ -59,6 +64,14 @@ class SleepTimerService extends BaseService {
     _remainingTimeController.add(null);
   }
 
+  void _applyFadeOutRatio(double ratio) {
+    try {
+      final registry = ServiceRegistry();
+      final playerService = registry.getService<PlayerService>('player_service');
+      playerService?.setVolume(ratio.clamp(0.0, 1.0));
+    } catch (_) {}
+  }
+
   void _onTimeUp() async {
     final registry = ServiceRegistry();
     final playerService = registry.getService<PlayerService>('player_service');
@@ -66,14 +79,16 @@ class SleepTimerService extends BaseService {
     if (playerService == null) return;
 
     if (_finishLastTrack) {
-      // 监听播放完成
-      // 这里简化处理，实际可能需要监听 playerService 的状态流
-      // 目前先直接暂停
       await playerService.pause();
     } else {
       await playerService.pause();
     }
     
+    // 恢复标准音量
+    try {
+      playerService.setVolume(1.0);
+    } catch (_) {}
+
     stop();
   }
 

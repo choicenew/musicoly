@@ -13,6 +13,7 @@ import 'package:pyro_music/core/services/local_scanner_service.dart';
 import 'package:pyro_music/core/services/backup_service.dart';
 import 'package:pyro_music/core/services/equalizer_service.dart';
 import 'package:pyro_music/core/services/desktop_service.dart';
+import 'package:pyro_music/core/services/web_server_service.dart';
 import 'package:pyro_music/core/services/scrobbler_manager.dart';
 import 'package:pyro_music/features/scrobbler/plugins/lastfm_scrobbler.dart';
 import 'package:pyro_music/features/statistics/services/play_stats_service_impl.dart';
@@ -150,6 +151,12 @@ class ServiceInitializer {
     registry.registerServiceFactory<DesktopService>(
       'desktop_service',
       () => DesktopService(),
+    );
+
+    // 4.10.1 注册局域网 Web 服务器
+    registry.registerServiceFactory<WebServerService>(
+      'web_server_service',
+      () => WebServerService(),
     );
 
     // 4.11 注册播放统计服务

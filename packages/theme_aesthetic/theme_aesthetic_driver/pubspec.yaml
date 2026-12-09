@@ -1,0 +1,14 @@
+name: theme_aesthetic_driver
+description: Palette extraction, macOS Backdrop Filter blur, and Spring Physics algorithms
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  palette_generator: ^0.3.3
+  theme_aesthetic_protocol:
+    path: ../theme_aesthetic_protocol

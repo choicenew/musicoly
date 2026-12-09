@@ -1,0 +1,15 @@
+name: visual_stage_connector
+description: Pipeline connector between Audio Player FFT, Lyric, and 3D Visual Stage
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.8.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  visual_stage_hub:
+    path: ../visual_stage_hub
+  visual_stage_driver:
+    path: ../visual_stage_driver

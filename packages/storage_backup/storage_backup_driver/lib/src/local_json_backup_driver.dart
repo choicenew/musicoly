@@ -11,15 +11,20 @@ class LocalJsonBackupDriver implements StorageBackupDriver {
   String get driverName => 'Local JSON Backup & Restore Driver';
 
   @override
-  Future<bool> exportBackup(BackupEntity backup) async {
+  Future<bool> exportBackup(BackupEntity backup, {String? targetFilePath}) async {
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final backupDir = Directory('${dir.path}/musicoly_backups');
-      if (!await backupDir.exists()) {
-        await backupDir.create(recursive: true);
+      File file;
+      if (targetFilePath != null && targetFilePath.isNotEmpty) {
+        file = File(targetFilePath);
+      } else {
+        final dir = await getApplicationDocumentsDirectory();
+        final backupDir = Directory('${dir.path}/musicoly_backups');
+        if (!await backupDir.exists()) {
+          await backupDir.create(recursive: true);
+        }
+        final timestamp = backup.exportDate.toIso8601String().replaceAll(':', '-');
+        file = File('${backupDir.path}/backup_$timestamp.json');
       }
-      final timestamp = backup.exportDate.toIso8601String().replaceAll(':', '-');
-      final file = File('${backupDir.path}/backup_$timestamp.json');
 
       final Map<String, dynamic> jsonMap = {
         'version': backup.version,
@@ -35,18 +40,24 @@ class LocalJsonBackupDriver implements StorageBackupDriver {
   }
 
   @override
-  Future<BackupEntity?> importBackup() async {
+  Future<BackupEntity?> importBackup({String? sourceFilePath}) async {
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final backupDir = Directory('${dir.path}/musicoly_backups');
-      if (!await backupDir.exists()) return null;
+      File latestFile;
+      if (sourceFilePath != null && sourceFilePath.isNotEmpty) {
+        latestFile = File(sourceFilePath);
+      } else {
+        final dir = await getApplicationDocumentsDirectory();
+        final backupDir = Directory('${dir.path}/musicoly_backups');
+        if (!await backupDir.exists()) return null;
 
-      final files = backupDir.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList();
-      if (files.isEmpty) return null;
+        final files = backupDir.listSync().whereType<File>().where((f) => f.path.endsWith('.json')).toList();
+        if (files.isEmpty) return null;
 
-      // Sort by modified date descending
-      files.sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
-      final latestFile = files.first;
+        files.sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
+        latestFile = files.first;
+      }
+
+      if (!await latestFile.exists()) return null;
 
       final content = await latestFile.readAsString();
       final Map<String, dynamic> jsonMap = jsonDecode(content);
