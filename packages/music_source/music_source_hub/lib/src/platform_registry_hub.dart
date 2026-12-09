@@ -11,20 +11,18 @@ class PlatformRegistryHub {
   final Map<String, LyricsSourceDriver> _lyricsDrivers = {};
   final Map<String, PluginSourceDriver> _pluginDrivers = {};
 
-  String _activePlatformId = '';
+  MusicPlatformType _activePlatform = MusicPlatformType.local;
 
-  String get activePlatformId => _activePlatformId;
-  set activePlatformId(String id) {
-    if (_trackDrivers.containsKey(id)) {
-      _activePlatformId = id;
+  MusicPlatformType get activePlatform => _activePlatform;
+
+  void setActivePlatform(MusicPlatformType platform) {
+    if (_trackDrivers.containsKey(platform.id)) {
+      _activePlatform = platform;
     }
   }
 
   void registerTrackDriver(TrackSourceDriver driver) {
     _trackDrivers[driver.platformId] = driver;
-    if (_activePlatformId.isEmpty) {
-      _activePlatformId = driver.platformId;
-    }
   }
 
   void registerSearchDriver(SearchSourceDriver driver) {
@@ -39,12 +37,13 @@ class PlatformRegistryHub {
     _pluginDrivers[driver.pluginId] = driver;
   }
 
-  TrackSourceDriver? getTrackDriver(String platformId) => _trackDrivers[platformId];
-  SearchSourceDriver? getSearchDriver(String platformId) => _searchDrivers[platformId];
-  LyricsSourceDriver? getLyricsDriver(String platformId) => _lyricsDrivers[platformId];
+  TrackSourceDriver? getTrackDriver(MusicPlatformType platform) => _trackDrivers[platform.id];
+  SearchSourceDriver? getSearchDriver(MusicPlatformType platform) => _searchDrivers[platform.id];
+  LyricsSourceDriver? getLyricsDriver(MusicPlatformType platform) => _lyricsDrivers[platform.id];
   PluginSourceDriver? getPluginDriver(String pluginId) => _pluginDrivers[pluginId];
 
-  List<String> get availablePlatforms => _trackDrivers.keys.toList();
+  List<MusicPlatformType> get availablePlatforms => 
+      _trackDrivers.keys.map((id) => MusicPlatformType.fromId(id)).toList();
 
   Future<void> autoDiscoverAndRegister() async {
     for (final driver in _trackDrivers.values) {
