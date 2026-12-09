@@ -10,7 +10,11 @@ export 'src/multi_platform_playlist_parser.dart';
 export 'src/sponsor_block_driver.dart';
 export 'src/subsonic_api_client.dart';
 export 'src/regional_trending_charts_driver.dart';
-
-
-
-
+export 'src/netease_playlist_driver.dart';
+export 'src/qqmusic_playlist_driver.dart';
+export 'src/spotify_playlist_driver.dart';
+export 'src/plex_jellyfin_driver.dart';
+export 'src/spotube_match_driver.dart';
+export 'src/innertube_api_driver.dart';
+export 'src/local_folder_scanner_driver.dart';
+export 'src/bilibili_audio_driver.dart';
