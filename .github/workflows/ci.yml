@@ -56,3 +56,39 @@ jobs:
         with:
           name: musicoly-ci-linux-x64
           path: build/linux/x64/release/bundle
+
+  cloud-build-windows:
+    needs: analyze-and-test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: musicoly-ci-windows-x64
+          path: build/windows/x64/runner/Release
+
+  cloud-build-ios:
+    needs: analyze-and-test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r musicoly-ci-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: musicoly-ci-ios-unsigned
+          path: musicoly-ci-ios-unsigned.ipa
