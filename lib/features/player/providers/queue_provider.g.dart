@@ -53,7 +53,7 @@ abstract class _$QueueStateNotifier extends $Notifier<QueueState> {
   QueueState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<QueueState, QueueState>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$QueueStateNotifier extends $Notifier<QueueState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

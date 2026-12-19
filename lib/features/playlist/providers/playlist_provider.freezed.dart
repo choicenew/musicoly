@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'playlist_provider.dart';
@@ -9,6 +9,7 @@ part of 'playlist_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlaylistStateDataCopyWith<PlaylistStateData> get copyWith => _$PlaylistStateDat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaylistStateData&&(identical(other.selectedPlaylist, selectedPlaylist) || other.selectedPlaylist == selectedPlaylist)&&const DeepCollectionEquality().equals(other.playlistTracks, playlistTracks)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&const DeepCollectionEquality().equals(other.error, error));
+  final _this = this as PlaylistStateData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaylistStateData&&(identical(other.selectedPlaylist, _this.selectedPlaylist) || other.selectedPlaylist == _this.selectedPlaylist)&&const DeepCollectionEquality().equals(other.playlistTracks, _this.playlistTracks)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedPlaylist,const DeepCollectionEquality().hash(playlistTracks),isLoading,const DeepCollectionEquality().hash(error));
+int get hashCode {
+  final _this = this as PlaylistStateData;
+  return Object.hash(runtimeType,_this.selectedPlaylist,const DeepCollectionEquality().hash(_this.playlistTracks),_this.isLoading,const DeepCollectionEquality().hash(_this.error));
+}
 
 @override
 String toString() {
-  return 'PlaylistStateData(selectedPlaylist: $selectedPlaylist, playlistTracks: $playlistTracks, isLoading: $isLoading, error: $error)';
+  final _this = this as PlaylistStateData;
+  return 'PlaylistStateData(selectedPlaylist: ${_this.selectedPlaylist}, playlistTracks: ${_this.playlistTracks}, isLoading: ${_this.isLoading}, error: ${_this.error})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlaylistStateDataCopyWithImpl<$Res>
 /// Create a copy of PlaylistStateData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? selectedPlaylist = freezed,Object? playlistTracks = freezed,Object? isLoading = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PlaylistStateData(
 selectedPlaylist: freezed == selectedPlaylist ? _self.selectedPlaylist : selectedPlaylist // ignore: cast_nullable_to_non_nullable
 as PlaylistInterface?,playlistTracks: freezed == playlistTracks ? _self.playlistTracks : playlistTracks // ignore: cast_nullable_to_non_nullable
 as List<TrackInterface>?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return $default(_that.selectedPlaylist,_that.playlistTracks,_that.isLoading,_tha
 
 
 class _PlaylistStateData implements PlaylistStateData {
-  const _PlaylistStateData({this.selectedPlaylist, final  List<TrackInterface>? playlistTracks, this.isLoading = false, this.error}): _playlistTracks = playlistTracks;
+  const _PlaylistStateData({this.selectedPlaylist,  List<TrackInterface>? playlistTracks, this.isLoading = false, this.error}): _playlistTracks = playlistTracks;
   
 
 @override final  PlaylistInterface? selectedPlaylist;
@@ -234,16 +240,18 @@ _$PlaylistStateDataCopyWith<_PlaylistStateData> get copyWith => __$PlaylistState
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaylistStateData&&(identical(other.selectedPlaylist, selectedPlaylist) || other.selectedPlaylist == selectedPlaylist)&&const DeepCollectionEquality().equals(other._playlistTracks, _playlistTracks)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaylistStateData&&(identical(other.selectedPlaylist, selectedPlaylist) || other.selectedPlaylist == selectedPlaylist)&&const DeepCollectionEquality().equals(other.playlistTracks, _playlistTracks)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedPlaylist,const DeepCollectionEquality().hash(_playlistTracks),isLoading,const DeepCollectionEquality().hash(error));
+int get hashCode {
+    return Object.hash(runtimeType,selectedPlaylist,const DeepCollectionEquality().hash(_playlistTracks),isLoading,const DeepCollectionEquality().hash(error));
+}
 
 @override
 String toString() {
-  return 'PlaylistStateData(selectedPlaylist: $selectedPlaylist, playlistTracks: $playlistTracks, isLoading: $isLoading, error: $error)';
+    return 'PlaylistStateData(selectedPlaylist: $selectedPlaylist, playlistTracks: $playlistTracks, isLoading: $isLoading, error: $error)';
 }
 
 

@@ -52,7 +52,7 @@ abstract class _$LyricNotifier extends $Notifier<LyricState> {
   LyricState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<LyricState, LyricState>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$LyricNotifier extends $Notifier<LyricState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

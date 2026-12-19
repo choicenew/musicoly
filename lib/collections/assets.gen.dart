@@ -45,6 +45,7 @@ class $AssetsTutorialGen {
 class Assets {
   const Assets._();
 
+  static const String license = 'LICENSE';
   static const AssetGenImage albumPlaceholder = AssetGenImage(
     'assets/album-placeholder.png',
   );
@@ -119,6 +120,7 @@ class Assets {
 
   /// List of all assets
   static List<dynamic> get values => [
+    license,
     albumPlaceholder,
     bengaliPatternsBg,
     branding,

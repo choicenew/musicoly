@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'queue_provider.dart';
@@ -9,6 +9,7 @@ part of 'queue_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $QueueStateCopyWith<QueueState> get copyWith => _$QueueStateCopyWithImpl<QueueSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueueState&&const DeepCollectionEquality().equals(other.queue, queue)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+  final _this = this as QueueState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueueState&&const DeepCollectionEquality().equals(other.queue, _this.queue)&&(identical(other.currentIndex, _this.currentIndex) || other.currentIndex == _this.currentIndex)&&const DeepCollectionEquality().equals(other.history, _this.history)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.hasError, _this.hasError) || other.hasError == _this.hasError)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(queue),currentIndex,const DeepCollectionEquality().hash(history),isLoading,hasError,errorMessage);
+int get hashCode {
+  final _this = this as QueueState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.queue),_this.currentIndex,const DeepCollectionEquality().hash(_this.history),_this.isLoading,_this.hasError,_this.errorMessage);
+}
 
 @override
 String toString() {
-  return 'QueueState(queue: $queue, currentIndex: $currentIndex, history: $history, isLoading: $isLoading, hasError: $hasError, errorMessage: $errorMessage)';
+  final _this = this as QueueState;
+  return 'QueueState(queue: ${_this.queue}, currentIndex: ${_this.currentIndex}, history: ${_this.history}, isLoading: ${_this.isLoading}, hasError: ${_this.hasError}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -63,7 +69,7 @@ class _$QueueStateCopyWithImpl<$Res>
 /// Create a copy of QueueState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? queue = null,Object? currentIndex = null,Object? history = null,Object? isLoading = null,Object? hasError = null,Object? errorMessage = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(QueueState(
 queue: null == queue ? _self.queue : queue // ignore: cast_nullable_to_non_nullable
 as List<String>,currentIndex: null == currentIndex ? _self.currentIndex : currentIndex // ignore: cast_nullable_to_non_nullable
 as int,history: null == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
@@ -211,7 +217,7 @@ return $default(_that.queue,_that.currentIndex,_that.history,_that.isLoading,_th
 
 
 class _QueueState extends QueueState {
-  const _QueueState({final  List<String> queue = const [], this.currentIndex = -1, final  List<String> history = const [], this.isLoading = false, this.hasError = false, this.errorMessage}): _queue = queue,_history = history,super._();
+  const _QueueState({ List<String> queue = const [], this.currentIndex = -1,  List<String> history = const [], this.isLoading = false, this.hasError = false, this.errorMessage}): _queue = queue,_history = history,super._();
   
 
  final  List<String> _queue;
@@ -243,16 +249,18 @@ _$QueueStateCopyWith<_QueueState> get copyWith => __$QueueStateCopyWithImpl<_Que
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueueState&&const DeepCollectionEquality().equals(other._queue, _queue)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueueState&&const DeepCollectionEquality().equals(other.queue, _queue)&&(identical(other.currentIndex, currentIndex) || other.currentIndex == currentIndex)&&const DeepCollectionEquality().equals(other.history, _history)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_queue),currentIndex,const DeepCollectionEquality().hash(_history),isLoading,hasError,errorMessage);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_queue),currentIndex,const DeepCollectionEquality().hash(_history),isLoading,hasError,errorMessage);
+}
 
 @override
 String toString() {
-  return 'QueueState(queue: $queue, currentIndex: $currentIndex, history: $history, isLoading: $isLoading, hasError: $hasError, errorMessage: $errorMessage)';
+    return 'QueueState(queue: $queue, currentIndex: $currentIndex, history: $history, isLoading: $isLoading, hasError: $hasError, errorMessage: $errorMessage)';
 }
 
 

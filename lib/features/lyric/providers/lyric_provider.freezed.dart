@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'lyric_provider.dart';
@@ -9,6 +9,7 @@ part of 'lyric_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -24,23 +25,29 @@ $LyricStateCopyWith<LyricState> get copyWith => _$LyricStateCopyWithImpl<LyricSt
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as LyricState;
   properties
     ..add(DiagnosticsProperty('type', 'LyricState'))
-    ..add(DiagnosticsProperty('currentLyrics', currentLyrics))..add(DiagnosticsProperty('showSyncedLyrics', showSyncedLyrics))..add(DiagnosticsProperty('currentPosition', currentPosition))..add(DiagnosticsProperty('currentLyricIndex', currentLyricIndex))..add(DiagnosticsProperty('isEditMode', isEditMode))..add(DiagnosticsProperty('isLoading', isLoading))..add(DiagnosticsProperty('error', error));
+    ..add(DiagnosticsProperty('currentLyrics', _this.currentLyrics))..add(DiagnosticsProperty('showSyncedLyrics', _this.showSyncedLyrics))..add(DiagnosticsProperty('currentPosition', _this.currentPosition))..add(DiagnosticsProperty('currentLyricIndex', _this.currentLyricIndex))..add(DiagnosticsProperty('isEditMode', _this.isEditMode))..add(DiagnosticsProperty('isLoading', _this.isLoading))..add(DiagnosticsProperty('error', _this.error));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LyricState&&(identical(other.currentLyrics, currentLyrics) || other.currentLyrics == currentLyrics)&&(identical(other.showSyncedLyrics, showSyncedLyrics) || other.showSyncedLyrics == showSyncedLyrics)&&(identical(other.currentPosition, currentPosition) || other.currentPosition == currentPosition)&&(identical(other.currentLyricIndex, currentLyricIndex) || other.currentLyricIndex == currentLyricIndex)&&(identical(other.isEditMode, isEditMode) || other.isEditMode == isEditMode)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error));
+  final _this = this as LyricState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LyricState&&(identical(other.currentLyrics, _this.currentLyrics) || other.currentLyrics == _this.currentLyrics)&&(identical(other.showSyncedLyrics, _this.showSyncedLyrics) || other.showSyncedLyrics == _this.showSyncedLyrics)&&(identical(other.currentPosition, _this.currentPosition) || other.currentPosition == _this.currentPosition)&&(identical(other.currentLyricIndex, _this.currentLyricIndex) || other.currentLyricIndex == _this.currentLyricIndex)&&(identical(other.isEditMode, _this.isEditMode) || other.isEditMode == _this.isEditMode)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentLyrics,showSyncedLyrics,currentPosition,currentLyricIndex,isEditMode,isLoading,error);
+int get hashCode {
+  final _this = this as LyricState;
+  return Object.hash(runtimeType,_this.currentLyrics,_this.showSyncedLyrics,_this.currentPosition,_this.currentLyricIndex,_this.isEditMode,_this.isLoading,_this.error);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'LyricState(currentLyrics: $currentLyrics, showSyncedLyrics: $showSyncedLyrics, currentPosition: $currentPosition, currentLyricIndex: $currentLyricIndex, isEditMode: $isEditMode, isLoading: $isLoading, error: $error)';
+  final _this = this as LyricState;
+  return 'LyricState(currentLyrics: ${_this.currentLyrics}, showSyncedLyrics: ${_this.showSyncedLyrics}, currentPosition: ${_this.currentPosition}, currentLyricIndex: ${_this.currentLyricIndex}, isEditMode: ${_this.isEditMode}, isLoading: ${_this.isLoading}, error: ${_this.error})';
 }
 
 
@@ -69,7 +76,7 @@ class _$LyricStateCopyWithImpl<$Res>
 /// Create a copy of LyricState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? currentLyrics = freezed,Object? showSyncedLyrics = null,Object? currentPosition = null,Object? currentLyricIndex = null,Object? isEditMode = null,Object? isLoading = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(LyricState(
 currentLyrics: freezed == currentLyrics ? _self.currentLyrics : currentLyrics // ignore: cast_nullable_to_non_nullable
 as LyricData?,showSyncedLyrics: null == showSyncedLyrics ? _self.showSyncedLyrics : showSyncedLyrics // ignore: cast_nullable_to_non_nullable
 as bool,currentPosition: null == currentPosition ? _self.currentPosition : currentPosition // ignore: cast_nullable_to_non_nullable
@@ -238,23 +245,25 @@ _$LyricStateCopyWith<_LyricState> get copyWith => __$LyricStateCopyWithImpl<_Lyr
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
+    properties
     ..add(DiagnosticsProperty('type', 'LyricState'))
     ..add(DiagnosticsProperty('currentLyrics', currentLyrics))..add(DiagnosticsProperty('showSyncedLyrics', showSyncedLyrics))..add(DiagnosticsProperty('currentPosition', currentPosition))..add(DiagnosticsProperty('currentLyricIndex', currentLyricIndex))..add(DiagnosticsProperty('isEditMode', isEditMode))..add(DiagnosticsProperty('isLoading', isLoading))..add(DiagnosticsProperty('error', error));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LyricState&&(identical(other.currentLyrics, currentLyrics) || other.currentLyrics == currentLyrics)&&(identical(other.showSyncedLyrics, showSyncedLyrics) || other.showSyncedLyrics == showSyncedLyrics)&&(identical(other.currentPosition, currentPosition) || other.currentPosition == currentPosition)&&(identical(other.currentLyricIndex, currentLyricIndex) || other.currentLyricIndex == currentLyricIndex)&&(identical(other.isEditMode, isEditMode) || other.isEditMode == isEditMode)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LyricState&&(identical(other.currentLyrics, currentLyrics) || other.currentLyrics == currentLyrics)&&(identical(other.showSyncedLyrics, showSyncedLyrics) || other.showSyncedLyrics == showSyncedLyrics)&&(identical(other.currentPosition, currentPosition) || other.currentPosition == currentPosition)&&(identical(other.currentLyricIndex, currentLyricIndex) || other.currentLyricIndex == currentLyricIndex)&&(identical(other.isEditMode, isEditMode) || other.isEditMode == isEditMode)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentLyrics,showSyncedLyrics,currentPosition,currentLyricIndex,isEditMode,isLoading,error);
+int get hashCode {
+    return Object.hash(runtimeType,currentLyrics,showSyncedLyrics,currentPosition,currentLyricIndex,isEditMode,isLoading,error);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'LyricState(currentLyrics: $currentLyrics, showSyncedLyrics: $showSyncedLyrics, currentPosition: $currentPosition, currentLyricIndex: $currentLyricIndex, isEditMode: $isEditMode, isLoading: $isLoading, error: $error)';
+    return 'LyricState(currentLyrics: $currentLyrics, showSyncedLyrics: $showSyncedLyrics, currentPosition: $currentPosition, currentLyricIndex: $currentLyricIndex, isEditMode: $isEditMode, isLoading: $isLoading, error: $error)';
 }
 
 

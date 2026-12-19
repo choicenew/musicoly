@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'play_stats_provider.dart';
@@ -9,6 +9,7 @@ part of 'play_stats_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlayStatsStateCopyWith<PlayStatsState> get copyWith => _$PlayStatsStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayStatsState&&(identical(other.currentTrackStats, currentTrackStats) || other.currentTrackStats == currentTrackStats)&&const DeepCollectionEquality().equals(other.recentPlays, recentPlays)&&const DeepCollectionEquality().equals(other.topTracks, topTracks)&&(identical(other.totalPlayDuration, totalPlayDuration) || other.totalPlayDuration == totalPlayDuration)&&(identical(other.totalPlayCount, totalPlayCount) || other.totalPlayCount == totalPlayCount)&&(identical(other.autoRecordPlays, autoRecordPlays) || other.autoRecordPlays == autoRecordPlays)&&(identical(other.completePlayThreshold, completePlayThreshold) || other.completePlayThreshold == completePlayThreshold));
+  final _this = this as PlayStatsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayStatsState&&(identical(other.currentTrackStats, _this.currentTrackStats) || other.currentTrackStats == _this.currentTrackStats)&&const DeepCollectionEquality().equals(other.recentPlays, _this.recentPlays)&&const DeepCollectionEquality().equals(other.topTracks, _this.topTracks)&&(identical(other.totalPlayDuration, _this.totalPlayDuration) || other.totalPlayDuration == _this.totalPlayDuration)&&(identical(other.totalPlayCount, _this.totalPlayCount) || other.totalPlayCount == _this.totalPlayCount)&&(identical(other.autoRecordPlays, _this.autoRecordPlays) || other.autoRecordPlays == _this.autoRecordPlays)&&(identical(other.completePlayThreshold, _this.completePlayThreshold) || other.completePlayThreshold == _this.completePlayThreshold));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentTrackStats,const DeepCollectionEquality().hash(recentPlays),const DeepCollectionEquality().hash(topTracks),totalPlayDuration,totalPlayCount,autoRecordPlays,completePlayThreshold);
+int get hashCode {
+  final _this = this as PlayStatsState;
+  return Object.hash(runtimeType,_this.currentTrackStats,const DeepCollectionEquality().hash(_this.recentPlays),const DeepCollectionEquality().hash(_this.topTracks),_this.totalPlayDuration,_this.totalPlayCount,_this.autoRecordPlays,_this.completePlayThreshold);
+}
 
 @override
 String toString() {
-  return 'PlayStatsState(currentTrackStats: $currentTrackStats, recentPlays: $recentPlays, topTracks: $topTracks, totalPlayDuration: $totalPlayDuration, totalPlayCount: $totalPlayCount, autoRecordPlays: $autoRecordPlays, completePlayThreshold: $completePlayThreshold)';
+  final _this = this as PlayStatsState;
+  return 'PlayStatsState(currentTrackStats: ${_this.currentTrackStats}, recentPlays: ${_this.recentPlays}, topTracks: ${_this.topTracks}, totalPlayDuration: ${_this.totalPlayDuration}, totalPlayCount: ${_this.totalPlayCount}, autoRecordPlays: ${_this.autoRecordPlays}, completePlayThreshold: ${_this.completePlayThreshold})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlayStatsStateCopyWithImpl<$Res>
 /// Create a copy of PlayStatsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? currentTrackStats = freezed,Object? recentPlays = null,Object? topTracks = null,Object? totalPlayDuration = null,Object? totalPlayCount = null,Object? autoRecordPlays = null,Object? completePlayThreshold = null,}) {
-  return _then(_self.copyWith(
+  return _then(PlayStatsState(
 currentTrackStats: freezed == currentTrackStats ? _self.currentTrackStats : currentTrackStats // ignore: cast_nullable_to_non_nullable
 as PlayStatsModel?,recentPlays: null == recentPlays ? _self.recentPlays : recentPlays // ignore: cast_nullable_to_non_nullable
 as List<PlayStatsModel>,topTracks: null == topTracks ? _self.topTracks : topTracks // ignore: cast_nullable_to_non_nullable
@@ -212,7 +218,7 @@ return $default(_that.currentTrackStats,_that.recentPlays,_that.topTracks,_that.
 
 
 class _PlayStatsState implements PlayStatsState {
-  const _PlayStatsState({this.currentTrackStats, final  List<PlayStatsModel> recentPlays = const [], final  List<PlayStatsModel> topTracks = const [], this.totalPlayDuration = 0, this.totalPlayCount = 0, this.autoRecordPlays = true, this.completePlayThreshold = 0.8}): _recentPlays = recentPlays,_topTracks = topTracks;
+  const _PlayStatsState({this.currentTrackStats,  List<PlayStatsModel> recentPlays = const [],  List<PlayStatsModel> topTracks = const [], this.totalPlayDuration = 0, this.totalPlayCount = 0, this.autoRecordPlays = true, this.completePlayThreshold = 0.8}): _recentPlays = recentPlays,_topTracks = topTracks;
   
 
 @override final  PlayStatsModel? currentTrackStats;
@@ -245,16 +251,18 @@ _$PlayStatsStateCopyWith<_PlayStatsState> get copyWith => __$PlayStatsStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayStatsState&&(identical(other.currentTrackStats, currentTrackStats) || other.currentTrackStats == currentTrackStats)&&const DeepCollectionEquality().equals(other._recentPlays, _recentPlays)&&const DeepCollectionEquality().equals(other._topTracks, _topTracks)&&(identical(other.totalPlayDuration, totalPlayDuration) || other.totalPlayDuration == totalPlayDuration)&&(identical(other.totalPlayCount, totalPlayCount) || other.totalPlayCount == totalPlayCount)&&(identical(other.autoRecordPlays, autoRecordPlays) || other.autoRecordPlays == autoRecordPlays)&&(identical(other.completePlayThreshold, completePlayThreshold) || other.completePlayThreshold == completePlayThreshold));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayStatsState&&(identical(other.currentTrackStats, currentTrackStats) || other.currentTrackStats == currentTrackStats)&&const DeepCollectionEquality().equals(other.recentPlays, _recentPlays)&&const DeepCollectionEquality().equals(other.topTracks, _topTracks)&&(identical(other.totalPlayDuration, totalPlayDuration) || other.totalPlayDuration == totalPlayDuration)&&(identical(other.totalPlayCount, totalPlayCount) || other.totalPlayCount == totalPlayCount)&&(identical(other.autoRecordPlays, autoRecordPlays) || other.autoRecordPlays == autoRecordPlays)&&(identical(other.completePlayThreshold, completePlayThreshold) || other.completePlayThreshold == completePlayThreshold));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentTrackStats,const DeepCollectionEquality().hash(_recentPlays),const DeepCollectionEquality().hash(_topTracks),totalPlayDuration,totalPlayCount,autoRecordPlays,completePlayThreshold);
+int get hashCode {
+    return Object.hash(runtimeType,currentTrackStats,const DeepCollectionEquality().hash(_recentPlays),const DeepCollectionEquality().hash(_topTracks),totalPlayDuration,totalPlayCount,autoRecordPlays,completePlayThreshold);
+}
 
 @override
 String toString() {
-  return 'PlayStatsState(currentTrackStats: $currentTrackStats, recentPlays: $recentPlays, topTracks: $topTracks, totalPlayDuration: $totalPlayDuration, totalPlayCount: $totalPlayCount, autoRecordPlays: $autoRecordPlays, completePlayThreshold: $completePlayThreshold)';
+    return 'PlayStatsState(currentTrackStats: $currentTrackStats, recentPlays: $recentPlays, topTracks: $topTracks, totalPlayDuration: $totalPlayDuration, totalPlayCount: $totalPlayCount, autoRecordPlays: $autoRecordPlays, completePlayThreshold: $completePlayThreshold)';
 }
 
 

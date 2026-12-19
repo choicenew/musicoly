@@ -8,15 +8,15 @@ part of 'dynamic_theme_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 动态主题状态 - 存储从封面提取的颜色
+/// 动态主题状态 - 存储从封面提取的颜色或选中的预设
 
 @ProviderFor(DynamicThemeNotifier)
 final dynamicThemeProvider = DynamicThemeNotifierProvider._();
 
-/// 动态主题状态 - 存储从封面提取的颜色
+/// 动态主题状态 - 存储从封面提取的颜色或选中的预设
 final class DynamicThemeNotifierProvider
     extends $NotifierProvider<DynamicThemeNotifier, Color?> {
-  /// 动态主题状态 - 存储从封面提取的颜色
+  /// 动态主题状态 - 存储从封面提取的颜色或选中的预设
   DynamicThemeNotifierProvider._()
     : super(
         from: null,
@@ -47,13 +47,13 @@ final class DynamicThemeNotifierProvider
 String _$dynamicThemeNotifierHash() =>
     r'f136a06855d71930e20004fac8de92e4ccaa0a8f';
 
-/// 动态主题状态 - 存储从封面提取的颜色
+/// 动态主题状态 - 存储从封面提取的颜色或选中的预设
 
 abstract class _$DynamicThemeNotifier extends $Notifier<Color?> {
   Color? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<Color?, Color?>;
     final element =
         ref.element
@@ -63,6 +63,6 @@ abstract class _$DynamicThemeNotifier extends $Notifier<Color?> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

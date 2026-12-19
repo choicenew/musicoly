@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'user_preferences_provider.dart';
@@ -9,13 +9,13 @@ part of 'user_preferences_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserPreferencesState {
 
- ThemeMode get themeMode; bool get amoledDark; bool get albumColorSync; int get accentColorValue;// Store as int
- String? get timeZone; bool get use24HourFormat; String get audioQuality; bool get volumeNormalization; bool get skipSilence; int get crossfadeDuration; String? get localeCode; bool get autoStart; bool get minimizeToTray; bool get mediaKeyControl; bool get systemNotifications; Map<String, bool> get scrobblerEnabledStates;
+ ThemeMode get themeMode; bool get amoledDark; bool get albumColorSync; int get accentColorValue; String? get timeZone; bool get use24HourFormat; String get audioQuality; bool get volumeNormalization; bool get skipSilence; int get crossfadeDuration; String? get localeCode; bool get autoStart; bool get minimizeToTray; bool get mediaKeyControl; bool get systemNotifications; Map<String, bool> get scrobblerEnabledStates;
 /// Create a copy of UserPreferencesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +26,21 @@ $UserPreferencesStateCopyWith<UserPreferencesState> get copyWith => _$UserPrefer
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserPreferencesState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.amoledDark, amoledDark) || other.amoledDark == amoledDark)&&(identical(other.albumColorSync, albumColorSync) || other.albumColorSync == albumColorSync)&&(identical(other.accentColorValue, accentColorValue) || other.accentColorValue == accentColorValue)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.use24HourFormat, use24HourFormat) || other.use24HourFormat == use24HourFormat)&&(identical(other.audioQuality, audioQuality) || other.audioQuality == audioQuality)&&(identical(other.volumeNormalization, volumeNormalization) || other.volumeNormalization == volumeNormalization)&&(identical(other.skipSilence, skipSilence) || other.skipSilence == skipSilence)&&(identical(other.crossfadeDuration, crossfadeDuration) || other.crossfadeDuration == crossfadeDuration)&&(identical(other.localeCode, localeCode) || other.localeCode == localeCode)&&(identical(other.autoStart, autoStart) || other.autoStart == autoStart)&&(identical(other.minimizeToTray, minimizeToTray) || other.minimizeToTray == minimizeToTray)&&(identical(other.mediaKeyControl, mediaKeyControl) || other.mediaKeyControl == mediaKeyControl)&&(identical(other.systemNotifications, systemNotifications) || other.systemNotifications == systemNotifications)&&const DeepCollectionEquality().equals(other.scrobblerEnabledStates, scrobblerEnabledStates));
+  final _this = this as UserPreferencesState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserPreferencesState&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.amoledDark, _this.amoledDark) || other.amoledDark == _this.amoledDark)&&(identical(other.albumColorSync, _this.albumColorSync) || other.albumColorSync == _this.albumColorSync)&&(identical(other.accentColorValue, _this.accentColorValue) || other.accentColorValue == _this.accentColorValue)&&(identical(other.timeZone, _this.timeZone) || other.timeZone == _this.timeZone)&&(identical(other.use24HourFormat, _this.use24HourFormat) || other.use24HourFormat == _this.use24HourFormat)&&(identical(other.audioQuality, _this.audioQuality) || other.audioQuality == _this.audioQuality)&&(identical(other.volumeNormalization, _this.volumeNormalization) || other.volumeNormalization == _this.volumeNormalization)&&(identical(other.skipSilence, _this.skipSilence) || other.skipSilence == _this.skipSilence)&&(identical(other.crossfadeDuration, _this.crossfadeDuration) || other.crossfadeDuration == _this.crossfadeDuration)&&(identical(other.localeCode, _this.localeCode) || other.localeCode == _this.localeCode)&&(identical(other.autoStart, _this.autoStart) || other.autoStart == _this.autoStart)&&(identical(other.minimizeToTray, _this.minimizeToTray) || other.minimizeToTray == _this.minimizeToTray)&&(identical(other.mediaKeyControl, _this.mediaKeyControl) || other.mediaKeyControl == _this.mediaKeyControl)&&(identical(other.systemNotifications, _this.systemNotifications) || other.systemNotifications == _this.systemNotifications)&&const DeepCollectionEquality().equals(other.scrobblerEnabledStates, _this.scrobblerEnabledStates));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,amoledDark,albumColorSync,accentColorValue,timeZone,use24HourFormat,audioQuality,volumeNormalization,skipSilence,crossfadeDuration,localeCode,autoStart,minimizeToTray,mediaKeyControl,systemNotifications,const DeepCollectionEquality().hash(scrobblerEnabledStates));
+int get hashCode {
+  final _this = this as UserPreferencesState;
+  return Object.hash(runtimeType,_this.themeMode,_this.amoledDark,_this.albumColorSync,_this.accentColorValue,_this.timeZone,_this.use24HourFormat,_this.audioQuality,_this.volumeNormalization,_this.skipSilence,_this.crossfadeDuration,_this.localeCode,_this.autoStart,_this.minimizeToTray,_this.mediaKeyControl,_this.systemNotifications,const DeepCollectionEquality().hash(_this.scrobblerEnabledStates));
+}
 
 @override
 String toString() {
-  return 'UserPreferencesState(themeMode: $themeMode, amoledDark: $amoledDark, albumColorSync: $albumColorSync, accentColorValue: $accentColorValue, timeZone: $timeZone, use24HourFormat: $use24HourFormat, audioQuality: $audioQuality, volumeNormalization: $volumeNormalization, skipSilence: $skipSilence, crossfadeDuration: $crossfadeDuration, localeCode: $localeCode, autoStart: $autoStart, minimizeToTray: $minimizeToTray, mediaKeyControl: $mediaKeyControl, systemNotifications: $systemNotifications, scrobblerEnabledStates: $scrobblerEnabledStates)';
+  final _this = this as UserPreferencesState;
+  return 'UserPreferencesState(themeMode: ${_this.themeMode}, amoledDark: ${_this.amoledDark}, albumColorSync: ${_this.albumColorSync}, accentColorValue: ${_this.accentColorValue}, timeZone: ${_this.timeZone}, use24HourFormat: ${_this.use24HourFormat}, audioQuality: ${_this.audioQuality}, volumeNormalization: ${_this.volumeNormalization}, skipSilence: ${_this.skipSilence}, crossfadeDuration: ${_this.crossfadeDuration}, localeCode: ${_this.localeCode}, autoStart: ${_this.autoStart}, minimizeToTray: ${_this.minimizeToTray}, mediaKeyControl: ${_this.mediaKeyControl}, systemNotifications: ${_this.systemNotifications}, scrobblerEnabledStates: ${_this.scrobblerEnabledStates})';
 }
 
 
@@ -64,7 +69,7 @@ class _$UserPreferencesStateCopyWithImpl<$Res>
 /// Create a copy of UserPreferencesState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? amoledDark = null,Object? albumColorSync = null,Object? accentColorValue = null,Object? timeZone = freezed,Object? use24HourFormat = null,Object? audioQuality = null,Object? volumeNormalization = null,Object? skipSilence = null,Object? crossfadeDuration = null,Object? localeCode = freezed,Object? autoStart = null,Object? minimizeToTray = null,Object? mediaKeyControl = null,Object? systemNotifications = null,Object? scrobblerEnabledStates = null,}) {
-  return _then(_self.copyWith(
+  return _then(UserPreferencesState(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,amoledDark: null == amoledDark ? _self.amoledDark : amoledDark // ignore: cast_nullable_to_non_nullable
 as bool,albumColorSync: null == albumColorSync ? _self.albumColorSync : albumColorSync // ignore: cast_nullable_to_non_nullable
@@ -222,14 +227,13 @@ return $default(_that.themeMode,_that.amoledDark,_that.albumColorSync,_that.acce
 
 
 class _UserPreferencesState extends UserPreferencesState {
-  const _UserPreferencesState({this.themeMode = ThemeMode.system, this.amoledDark = false, this.albumColorSync = true, this.accentColorValue = 0xFF2196F3, this.timeZone, this.use24HourFormat = false, this.audioQuality = 'high', this.volumeNormalization = true, this.skipSilence = false, this.crossfadeDuration = 0, this.localeCode, this.autoStart = false, this.minimizeToTray = true, this.mediaKeyControl = true, this.systemNotifications = true, final  Map<String, bool> scrobblerEnabledStates = const {}}): _scrobblerEnabledStates = scrobblerEnabledStates,super._();
+  const _UserPreferencesState({this.themeMode = ThemeMode.system, this.amoledDark = false, this.albumColorSync = true, this.accentColorValue = 0xFF2196F3, this.timeZone, this.use24HourFormat = false, this.audioQuality = 'high', this.volumeNormalization = true, this.skipSilence = false, this.crossfadeDuration = 0, this.localeCode, this.autoStart = false, this.minimizeToTray = true, this.mediaKeyControl = true, this.systemNotifications = true,  Map<String, bool> scrobblerEnabledStates = const {}}): _scrobblerEnabledStates = scrobblerEnabledStates,super._();
   
 
 @override@JsonKey() final  ThemeMode themeMode;
 @override@JsonKey() final  bool amoledDark;
 @override@JsonKey() final  bool albumColorSync;
 @override@JsonKey() final  int accentColorValue;
-// Store as int
 @override final  String? timeZone;
 @override@JsonKey() final  bool use24HourFormat;
 @override@JsonKey() final  String audioQuality;
@@ -259,16 +263,18 @@ _$UserPreferencesStateCopyWith<_UserPreferencesState> get copyWith => __$UserPre
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserPreferencesState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.amoledDark, amoledDark) || other.amoledDark == amoledDark)&&(identical(other.albumColorSync, albumColorSync) || other.albumColorSync == albumColorSync)&&(identical(other.accentColorValue, accentColorValue) || other.accentColorValue == accentColorValue)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.use24HourFormat, use24HourFormat) || other.use24HourFormat == use24HourFormat)&&(identical(other.audioQuality, audioQuality) || other.audioQuality == audioQuality)&&(identical(other.volumeNormalization, volumeNormalization) || other.volumeNormalization == volumeNormalization)&&(identical(other.skipSilence, skipSilence) || other.skipSilence == skipSilence)&&(identical(other.crossfadeDuration, crossfadeDuration) || other.crossfadeDuration == crossfadeDuration)&&(identical(other.localeCode, localeCode) || other.localeCode == localeCode)&&(identical(other.autoStart, autoStart) || other.autoStart == autoStart)&&(identical(other.minimizeToTray, minimizeToTray) || other.minimizeToTray == minimizeToTray)&&(identical(other.mediaKeyControl, mediaKeyControl) || other.mediaKeyControl == mediaKeyControl)&&(identical(other.systemNotifications, systemNotifications) || other.systemNotifications == systemNotifications)&&const DeepCollectionEquality().equals(other._scrobblerEnabledStates, _scrobblerEnabledStates));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserPreferencesState&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.amoledDark, amoledDark) || other.amoledDark == amoledDark)&&(identical(other.albumColorSync, albumColorSync) || other.albumColorSync == albumColorSync)&&(identical(other.accentColorValue, accentColorValue) || other.accentColorValue == accentColorValue)&&(identical(other.timeZone, timeZone) || other.timeZone == timeZone)&&(identical(other.use24HourFormat, use24HourFormat) || other.use24HourFormat == use24HourFormat)&&(identical(other.audioQuality, audioQuality) || other.audioQuality == audioQuality)&&(identical(other.volumeNormalization, volumeNormalization) || other.volumeNormalization == volumeNormalization)&&(identical(other.skipSilence, skipSilence) || other.skipSilence == skipSilence)&&(identical(other.crossfadeDuration, crossfadeDuration) || other.crossfadeDuration == crossfadeDuration)&&(identical(other.localeCode, localeCode) || other.localeCode == localeCode)&&(identical(other.autoStart, autoStart) || other.autoStart == autoStart)&&(identical(other.minimizeToTray, minimizeToTray) || other.minimizeToTray == minimizeToTray)&&(identical(other.mediaKeyControl, mediaKeyControl) || other.mediaKeyControl == mediaKeyControl)&&(identical(other.systemNotifications, systemNotifications) || other.systemNotifications == systemNotifications)&&const DeepCollectionEquality().equals(other.scrobblerEnabledStates, _scrobblerEnabledStates));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,themeMode,amoledDark,albumColorSync,accentColorValue,timeZone,use24HourFormat,audioQuality,volumeNormalization,skipSilence,crossfadeDuration,localeCode,autoStart,minimizeToTray,mediaKeyControl,systemNotifications,const DeepCollectionEquality().hash(_scrobblerEnabledStates));
+int get hashCode {
+    return Object.hash(runtimeType,themeMode,amoledDark,albumColorSync,accentColorValue,timeZone,use24HourFormat,audioQuality,volumeNormalization,skipSilence,crossfadeDuration,localeCode,autoStart,minimizeToTray,mediaKeyControl,systemNotifications,const DeepCollectionEquality().hash(_scrobblerEnabledStates));
+}
 
 @override
 String toString() {
-  return 'UserPreferencesState(themeMode: $themeMode, amoledDark: $amoledDark, albumColorSync: $albumColorSync, accentColorValue: $accentColorValue, timeZone: $timeZone, use24HourFormat: $use24HourFormat, audioQuality: $audioQuality, volumeNormalization: $volumeNormalization, skipSilence: $skipSilence, crossfadeDuration: $crossfadeDuration, localeCode: $localeCode, autoStart: $autoStart, minimizeToTray: $minimizeToTray, mediaKeyControl: $mediaKeyControl, systemNotifications: $systemNotifications, scrobblerEnabledStates: $scrobblerEnabledStates)';
+    return 'UserPreferencesState(themeMode: $themeMode, amoledDark: $amoledDark, albumColorSync: $albumColorSync, accentColorValue: $accentColorValue, timeZone: $timeZone, use24HourFormat: $use24HourFormat, audioQuality: $audioQuality, volumeNormalization: $volumeNormalization, skipSilence: $skipSilence, crossfadeDuration: $crossfadeDuration, localeCode: $localeCode, autoStart: $autoStart, minimizeToTray: $minimizeToTray, mediaKeyControl: $mediaKeyControl, systemNotifications: $systemNotifications, scrobblerEnabledStates: $scrobblerEnabledStates)';
 }
 
 

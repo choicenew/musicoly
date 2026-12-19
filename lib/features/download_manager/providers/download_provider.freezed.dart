@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'download_provider.dart';
@@ -9,6 +9,7 @@ part of 'download_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $DownloadStateCopyWith<DownloadState> get copyWith => _$DownloadStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadState&&const DeepCollectionEquality().equals(other.tasks, tasks)&&(identical(other.lastEvent, lastEvent) || other.lastEvent == lastEvent));
+  final _this = this as DownloadState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DownloadState&&const DeepCollectionEquality().equals(other.tasks, _this.tasks)&&(identical(other.lastEvent, _this.lastEvent) || other.lastEvent == _this.lastEvent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(tasks),lastEvent);
+int get hashCode {
+  final _this = this as DownloadState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.tasks),_this.lastEvent);
+}
 
 @override
 String toString() {
-  return 'DownloadState(tasks: $tasks, lastEvent: $lastEvent)';
+  final _this = this as DownloadState;
+  return 'DownloadState(tasks: ${_this.tasks}, lastEvent: ${_this.lastEvent})';
 }
 
 
@@ -63,7 +69,7 @@ class _$DownloadStateCopyWithImpl<$Res>
 /// Create a copy of DownloadState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? tasks = null,Object? lastEvent = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(DownloadState(
 tasks: null == tasks ? _self.tasks : tasks // ignore: cast_nullable_to_non_nullable
 as List<DownloadTask>,lastEvent: freezed == lastEvent ? _self.lastEvent : lastEvent // ignore: cast_nullable_to_non_nullable
 as DownloadStatusEvent?,
@@ -207,7 +213,7 @@ return $default(_that.tasks,_that.lastEvent);case _:
 
 
 class _DownloadState implements DownloadState {
-  const _DownloadState({final  List<DownloadTask> tasks = const [], this.lastEvent}): _tasks = tasks;
+  const _DownloadState({ List<DownloadTask> tasks = const [], this.lastEvent}): _tasks = tasks;
   
 
  final  List<DownloadTask> _tasks;
@@ -229,16 +235,18 @@ _$DownloadStateCopyWith<_DownloadState> get copyWith => __$DownloadStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadState&&const DeepCollectionEquality().equals(other._tasks, _tasks)&&(identical(other.lastEvent, lastEvent) || other.lastEvent == lastEvent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DownloadState&&const DeepCollectionEquality().equals(other.tasks, _tasks)&&(identical(other.lastEvent, lastEvent) || other.lastEvent == lastEvent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_tasks),lastEvent);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_tasks),lastEvent);
+}
 
 @override
 String toString() {
-  return 'DownloadState(tasks: $tasks, lastEvent: $lastEvent)';
+    return 'DownloadState(tasks: $tasks, lastEvent: $lastEvent)';
 }
 
 

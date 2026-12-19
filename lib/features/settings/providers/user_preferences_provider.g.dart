@@ -39,7 +39,7 @@ abstract class _$UserPreferences extends $AsyncNotifier<UserPreferencesState> {
   FutureOr<UserPreferencesState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<UserPreferencesState>, UserPreferencesState>;
@@ -54,6 +54,6 @@ abstract class _$UserPreferences extends $AsyncNotifier<UserPreferencesState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

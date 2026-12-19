@@ -17,13 +17,13 @@ class PlatformSettingsPage extends StatelessWidget {
         itemCount: platforms.length,
         itemBuilder: (context, index) {
           final platformId = platforms[index];
-          final isSelected = platformId == hub.activePlatformId;
+          final isSelected = platformId.name == hub.activePlatformId;
           return ListTile(
-            title: Text(platformId.toUpperCase()),
+            title: Text(platformId.name.toUpperCase()),
             subtitle: Text(isSelected ? '当前活动音源 (Active Source)' : '离线/就绪 (Ready)'),
             trailing: isSelected ? const Icon(Icons.check_circle, color: Colors.green) : null,
             onTap: () {
-              hub.activePlatformId = platformId;
+              hub.activePlatformId = platformId.name;
             },
           );
         },

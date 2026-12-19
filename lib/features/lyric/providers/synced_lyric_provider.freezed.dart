@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'synced_lyric_provider.dart';
@@ -9,6 +9,7 @@ part of 'synced_lyric_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $SyncedLyricStateCopyWith<SyncedLyricState> get copyWith => _$SyncedLyricStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncedLyricState&&(identical(other.autoScroll, autoScroll) || other.autoScroll == autoScroll)&&(identical(other.highlightCurrentLine, highlightCurrentLine) || other.highlightCurrentLine == highlightCurrentLine)&&(identical(other.showTranslation, showTranslation) || other.showTranslation == showTranslation)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.lineSpacing, lineSpacing) || other.lineSpacing == lineSpacing));
+  final _this = this as SyncedLyricState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncedLyricState&&(identical(other.autoScroll, _this.autoScroll) || other.autoScroll == _this.autoScroll)&&(identical(other.highlightCurrentLine, _this.highlightCurrentLine) || other.highlightCurrentLine == _this.highlightCurrentLine)&&(identical(other.showTranslation, _this.showTranslation) || other.showTranslation == _this.showTranslation)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.lineSpacing, _this.lineSpacing) || other.lineSpacing == _this.lineSpacing));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,autoScroll,highlightCurrentLine,showTranslation,fontSize,lineSpacing);
+int get hashCode {
+  final _this = this as SyncedLyricState;
+  return Object.hash(runtimeType,_this.autoScroll,_this.highlightCurrentLine,_this.showTranslation,_this.fontSize,_this.lineSpacing);
+}
 
 @override
 String toString() {
-  return 'SyncedLyricState(autoScroll: $autoScroll, highlightCurrentLine: $highlightCurrentLine, showTranslation: $showTranslation, fontSize: $fontSize, lineSpacing: $lineSpacing)';
+  final _this = this as SyncedLyricState;
+  return 'SyncedLyricState(autoScroll: ${_this.autoScroll}, highlightCurrentLine: ${_this.highlightCurrentLine}, showTranslation: ${_this.showTranslation}, fontSize: ${_this.fontSize}, lineSpacing: ${_this.lineSpacing})';
 }
 
 
@@ -63,7 +69,7 @@ class _$SyncedLyricStateCopyWithImpl<$Res>
 /// Create a copy of SyncedLyricState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? autoScroll = null,Object? highlightCurrentLine = null,Object? showTranslation = null,Object? fontSize = null,Object? lineSpacing = null,}) {
-  return _then(_self.copyWith(
+  return _then(SyncedLyricState(
 autoScroll: null == autoScroll ? _self.autoScroll : autoScroll // ignore: cast_nullable_to_non_nullable
 as bool,highlightCurrentLine: null == highlightCurrentLine ? _self.highlightCurrentLine : highlightCurrentLine // ignore: cast_nullable_to_non_nullable
 as bool,showTranslation: null == showTranslation ? _self.showTranslation : showTranslation // ignore: cast_nullable_to_non_nullable
@@ -229,16 +235,18 @@ _$SyncedLyricStateCopyWith<_SyncedLyricState> get copyWith => __$SyncedLyricStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncedLyricState&&(identical(other.autoScroll, autoScroll) || other.autoScroll == autoScroll)&&(identical(other.highlightCurrentLine, highlightCurrentLine) || other.highlightCurrentLine == highlightCurrentLine)&&(identical(other.showTranslation, showTranslation) || other.showTranslation == showTranslation)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.lineSpacing, lineSpacing) || other.lineSpacing == lineSpacing));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncedLyricState&&(identical(other.autoScroll, autoScroll) || other.autoScroll == autoScroll)&&(identical(other.highlightCurrentLine, highlightCurrentLine) || other.highlightCurrentLine == highlightCurrentLine)&&(identical(other.showTranslation, showTranslation) || other.showTranslation == showTranslation)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.lineSpacing, lineSpacing) || other.lineSpacing == lineSpacing));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,autoScroll,highlightCurrentLine,showTranslation,fontSize,lineSpacing);
+int get hashCode {
+    return Object.hash(runtimeType,autoScroll,highlightCurrentLine,showTranslation,fontSize,lineSpacing);
+}
 
 @override
 String toString() {
-  return 'SyncedLyricState(autoScroll: $autoScroll, highlightCurrentLine: $highlightCurrentLine, showTranslation: $showTranslation, fontSize: $fontSize, lineSpacing: $lineSpacing)';
+    return 'SyncedLyricState(autoScroll: $autoScroll, highlightCurrentLine: $highlightCurrentLine, showTranslation: $showTranslation, fontSize: $fontSize, lineSpacing: $lineSpacing)';
 }
 
 

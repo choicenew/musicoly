@@ -41,13 +41,13 @@ final class EqualizerNotifierProvider
   }
 }
 
-String _$equalizerNotifierHash() => r'0f71d4c89b87c6cd2c8501f39cd2fcab76045945';
+String _$equalizerNotifierHash() => r'b13bb664a8b71ceef11d01befbe7d99955512c4d';
 
 abstract class _$EqualizerNotifier extends $Notifier<EqualizerState> {
   EqualizerState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<EqualizerState, EqualizerState>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$EqualizerNotifier extends $Notifier<EqualizerState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

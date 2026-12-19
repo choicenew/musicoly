@@ -52,7 +52,7 @@ abstract class _$PlayStatsNotifier extends $Notifier<PlayStatsState> {
   PlayStatsState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<PlayStatsState, PlayStatsState>;
     final element =
         ref.element
@@ -62,6 +62,6 @@ abstract class _$PlayStatsNotifier extends $Notifier<PlayStatsState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

@@ -104,7 +104,7 @@ abstract class _$PlaylistNotifier extends $Notifier<PlaylistStateData> {
   PlaylistStateData build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<PlaylistStateData, PlaylistStateData>;
     final element =
         ref.element
@@ -114,6 +114,6 @@ abstract class _$PlaylistNotifier extends $Notifier<PlaylistStateData> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

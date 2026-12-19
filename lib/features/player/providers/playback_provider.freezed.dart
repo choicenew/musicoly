@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'playback_provider.dart';
@@ -9,6 +9,7 @@ part of 'playback_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlaybackStateDataCopyWith<PlaybackStateData> get copyWith => _$PlaybackStateDat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackStateData&&(identical(other.position, position) || other.position == position)&&(identical(other.bufferedPosition, bufferedPosition) || other.bufferedPosition == bufferedPosition)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.playbackState, playbackState) || other.playbackState == playbackState)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.repeatMode, repeatMode) || other.repeatMode == repeatMode)&&(identical(other.shuffleMode, shuffleMode) || other.shuffleMode == shuffleMode)&&(identical(other.currentTrackId, currentTrackId) || other.currentTrackId == currentTrackId));
+  final _this = this as PlaybackStateData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlaybackStateData&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.bufferedPosition, _this.bufferedPosition) || other.bufferedPosition == _this.bufferedPosition)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.playbackState, _this.playbackState) || other.playbackState == _this.playbackState)&&(identical(other.volume, _this.volume) || other.volume == _this.volume)&&(identical(other.repeatMode, _this.repeatMode) || other.repeatMode == _this.repeatMode)&&(identical(other.shuffleMode, _this.shuffleMode) || other.shuffleMode == _this.shuffleMode)&&(identical(other.currentTrackId, _this.currentTrackId) || other.currentTrackId == _this.currentTrackId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,position,bufferedPosition,duration,playbackState,volume,repeatMode,shuffleMode,currentTrackId);
+int get hashCode {
+  final _this = this as PlaybackStateData;
+  return Object.hash(runtimeType,_this.position,_this.bufferedPosition,_this.duration,_this.playbackState,_this.volume,_this.repeatMode,_this.shuffleMode,_this.currentTrackId);
+}
 
 @override
 String toString() {
-  return 'PlaybackStateData(position: $position, bufferedPosition: $bufferedPosition, duration: $duration, playbackState: $playbackState, volume: $volume, repeatMode: $repeatMode, shuffleMode: $shuffleMode, currentTrackId: $currentTrackId)';
+  final _this = this as PlaybackStateData;
+  return 'PlaybackStateData(position: ${_this.position}, bufferedPosition: ${_this.bufferedPosition}, duration: ${_this.duration}, playbackState: ${_this.playbackState}, volume: ${_this.volume}, repeatMode: ${_this.repeatMode}, shuffleMode: ${_this.shuffleMode}, currentTrackId: ${_this.currentTrackId})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlaybackStateDataCopyWithImpl<$Res>
 /// Create a copy of PlaybackStateData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? position = null,Object? bufferedPosition = null,Object? duration = null,Object? playbackState = null,Object? volume = null,Object? repeatMode = null,Object? shuffleMode = null,Object? currentTrackId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PlaybackStateData(
 position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as Duration,bufferedPosition: null == bufferedPosition ? _self.bufferedPosition : bufferedPosition // ignore: cast_nullable_to_non_nullable
 as Duration,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
@@ -235,16 +241,18 @@ _$PlaybackStateDataCopyWith<_PlaybackStateData> get copyWith => __$PlaybackState
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackStateData&&(identical(other.position, position) || other.position == position)&&(identical(other.bufferedPosition, bufferedPosition) || other.bufferedPosition == bufferedPosition)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.playbackState, playbackState) || other.playbackState == playbackState)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.repeatMode, repeatMode) || other.repeatMode == repeatMode)&&(identical(other.shuffleMode, shuffleMode) || other.shuffleMode == shuffleMode)&&(identical(other.currentTrackId, currentTrackId) || other.currentTrackId == currentTrackId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlaybackStateData&&(identical(other.position, position) || other.position == position)&&(identical(other.bufferedPosition, bufferedPosition) || other.bufferedPosition == bufferedPosition)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.playbackState, playbackState) || other.playbackState == playbackState)&&(identical(other.volume, volume) || other.volume == volume)&&(identical(other.repeatMode, repeatMode) || other.repeatMode == repeatMode)&&(identical(other.shuffleMode, shuffleMode) || other.shuffleMode == shuffleMode)&&(identical(other.currentTrackId, currentTrackId) || other.currentTrackId == currentTrackId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,position,bufferedPosition,duration,playbackState,volume,repeatMode,shuffleMode,currentTrackId);
+int get hashCode {
+    return Object.hash(runtimeType,position,bufferedPosition,duration,playbackState,volume,repeatMode,shuffleMode,currentTrackId);
+}
 
 @override
 String toString() {
-  return 'PlaybackStateData(position: $position, bufferedPosition: $bufferedPosition, duration: $duration, playbackState: $playbackState, volume: $volume, repeatMode: $repeatMode, shuffleMode: $shuffleMode, currentTrackId: $currentTrackId)';
+    return 'PlaybackStateData(position: $position, bufferedPosition: $bufferedPosition, duration: $duration, playbackState: $playbackState, volume: $volume, repeatMode: $repeatMode, shuffleMode: $shuffleMode, currentTrackId: $currentTrackId)';
 }
 
 

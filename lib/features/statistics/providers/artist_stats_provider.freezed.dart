@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'artist_stats_provider.dart';
@@ -9,6 +9,7 @@ part of 'artist_stats_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ArtistStatsStateCopyWith<ArtistStatsState> get copyWith => _$ArtistStatsStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ArtistStatsState&&const DeepCollectionEquality().equals(other.currentArtistStats, currentArtistStats)&&const DeepCollectionEquality().equals(other.topArtists, topArtists));
+  final _this = this as ArtistStatsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ArtistStatsState&&const DeepCollectionEquality().equals(other.currentArtistStats, _this.currentArtistStats)&&const DeepCollectionEquality().equals(other.topArtists, _this.topArtists));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(currentArtistStats),const DeepCollectionEquality().hash(topArtists));
+int get hashCode {
+  final _this = this as ArtistStatsState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.currentArtistStats),const DeepCollectionEquality().hash(_this.topArtists));
+}
 
 @override
 String toString() {
-  return 'ArtistStatsState(currentArtistStats: $currentArtistStats, topArtists: $topArtists)';
+  final _this = this as ArtistStatsState;
+  return 'ArtistStatsState(currentArtistStats: ${_this.currentArtistStats}, topArtists: ${_this.topArtists})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ArtistStatsStateCopyWithImpl<$Res>
 /// Create a copy of ArtistStatsState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? currentArtistStats = null,Object? topArtists = null,}) {
-  return _then(_self.copyWith(
+  return _then(ArtistStatsState(
 currentArtistStats: null == currentArtistStats ? _self.currentArtistStats : currentArtistStats // ignore: cast_nullable_to_non_nullable
 as List<ArtistStatsModel>,topArtists: null == topArtists ? _self.topArtists : topArtists // ignore: cast_nullable_to_non_nullable
 as List<ArtistStatsModel>,
@@ -207,7 +213,7 @@ return $default(_that.currentArtistStats,_that.topArtists);case _:
 
 
 class _ArtistStatsState implements ArtistStatsState {
-  const _ArtistStatsState({final  List<ArtistStatsModel> currentArtistStats = const [], final  List<ArtistStatsModel> topArtists = const []}): _currentArtistStats = currentArtistStats,_topArtists = topArtists;
+  const _ArtistStatsState({ List<ArtistStatsModel> currentArtistStats = const [],  List<ArtistStatsModel> topArtists = const []}): _currentArtistStats = currentArtistStats,_topArtists = topArtists;
   
 
  final  List<ArtistStatsModel> _currentArtistStats;
@@ -235,16 +241,18 @@ _$ArtistStatsStateCopyWith<_ArtistStatsState> get copyWith => __$ArtistStatsStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ArtistStatsState&&const DeepCollectionEquality().equals(other._currentArtistStats, _currentArtistStats)&&const DeepCollectionEquality().equals(other._topArtists, _topArtists));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ArtistStatsState&&const DeepCollectionEquality().equals(other.currentArtistStats, _currentArtistStats)&&const DeepCollectionEquality().equals(other.topArtists, _topArtists));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_currentArtistStats),const DeepCollectionEquality().hash(_topArtists));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_currentArtistStats),const DeepCollectionEquality().hash(_topArtists));
+}
 
 @override
 String toString() {
-  return 'ArtistStatsState(currentArtistStats: $currentArtistStats, topArtists: $topArtists)';
+    return 'ArtistStatsState(currentArtistStats: $currentArtistStats, topArtists: $topArtists)';
 }
 
 

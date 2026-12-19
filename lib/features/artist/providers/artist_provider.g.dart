@@ -47,7 +47,7 @@ abstract class _$ArtistNotifier extends $Notifier<ArtistState> {
   ArtistState build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<ArtistState, ArtistState>;
     final element =
         ref.element
@@ -57,6 +57,6 @@ abstract class _$ArtistNotifier extends $Notifier<ArtistState> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

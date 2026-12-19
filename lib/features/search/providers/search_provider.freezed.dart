@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'search_provider.dart';
@@ -9,6 +9,7 @@ part of 'search_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $SearchStateDataCopyWith<SearchStateData> get copyWith => _$SearchStateDataCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchStateData&&(identical(other.query, query) || other.query == query)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other.results, results)&&const DeepCollectionEquality().equals(other.error, error));
+  final _this = this as SearchStateData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SearchStateData&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.isSearching, _this.isSearching) || other.isSearching == _this.isSearching)&&const DeepCollectionEquality().equals(other.results, _this.results)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,isSearching,const DeepCollectionEquality().hash(results),const DeepCollectionEquality().hash(error));
+int get hashCode {
+  final _this = this as SearchStateData;
+  return Object.hash(runtimeType,_this.query,_this.isSearching,const DeepCollectionEquality().hash(_this.results),const DeepCollectionEquality().hash(_this.error));
+}
 
 @override
 String toString() {
-  return 'SearchStateData(query: $query, isSearching: $isSearching, results: $results, error: $error)';
+  final _this = this as SearchStateData;
+  return 'SearchStateData(query: ${_this.query}, isSearching: ${_this.isSearching}, results: ${_this.results}, error: ${_this.error})';
 }
 
 
@@ -63,7 +69,7 @@ class _$SearchStateDataCopyWithImpl<$Res>
 /// Create a copy of SearchStateData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? isSearching = null,Object? results = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(SearchStateData(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,isSearching: null == isSearching ? _self.isSearching : isSearching // ignore: cast_nullable_to_non_nullable
 as bool,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return $default(_that.query,_that.isSearching,_that.results,_that.error);case _:
 
 
 class _SearchStateData implements SearchStateData {
-  const _SearchStateData({this.query = '', this.isSearching = false, final  List<SourceInfo> results = const [], this.error}): _results = results;
+  const _SearchStateData({this.query = '', this.isSearching = false,  List<SourceInfo> results = const [], this.error}): _results = results;
   
 
 @override@JsonKey() final  String query;
@@ -232,16 +238,18 @@ _$SearchStateDataCopyWith<_SearchStateData> get copyWith => __$SearchStateDataCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchStateData&&(identical(other.query, query) || other.query == query)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other._results, _results)&&const DeepCollectionEquality().equals(other.error, error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SearchStateData&&(identical(other.query, query) || other.query == query)&&(identical(other.isSearching, isSearching) || other.isSearching == isSearching)&&const DeepCollectionEquality().equals(other.results, _results)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,isSearching,const DeepCollectionEquality().hash(_results),const DeepCollectionEquality().hash(error));
+int get hashCode {
+    return Object.hash(runtimeType,query,isSearching,const DeepCollectionEquality().hash(_results),const DeepCollectionEquality().hash(error));
+}
 
 @override
 String toString() {
-  return 'SearchStateData(query: $query, isSearching: $isSearching, results: $results, error: $error)';
+    return 'SearchStateData(query: $query, isSearching: $isSearching, results: $results, error: $error)';
 }
 
 

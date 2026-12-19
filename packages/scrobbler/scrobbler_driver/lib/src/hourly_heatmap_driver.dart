@@ -3,6 +3,11 @@ import 'package:scrobbler_protocol/scrobbler_protocol.dart';
 
 /// 24-Hour Listening Habits & Hourly Heatmap Scrobbler Driver (Namida & InnerTune Inspired)
 class HourlyHeatmapDriver implements ScrobblerDriver {
+  @override
+  String get providerId => 'hourly_heatmap';
+
+  @override
+  Future<void> nowPlaying(PlayHistoryEntity history) async {}
   final Map<int, int> _hourlyPlayCounts = {for (var i = 0; i < 24; i++) i: 0};
 
   @override

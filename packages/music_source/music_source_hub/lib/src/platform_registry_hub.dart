@@ -2,6 +2,7 @@ import 'package:music_source_protocol/music_source_protocol.dart';
 import 'platform_service_error.dart';
 
 class PlatformRegistryHub {
+  String? activePlatformId;
   static final PlatformRegistryHub _instance = PlatformRegistryHub._internal();
   factory PlatformRegistryHub() => _instance;
   PlatformRegistryHub._internal();

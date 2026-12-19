@@ -50,7 +50,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       final lyricLines = lyricController.currentLyrics.value?.lines
               .map(
                 (line) => GlassLyricLine(
-                  timestamp: line.time,
+                  timestamp: line.startTime,
                   text: line.text,
                   translation: line.translation,
                 ),

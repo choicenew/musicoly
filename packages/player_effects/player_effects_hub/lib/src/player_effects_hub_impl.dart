@@ -3,6 +3,8 @@ import 'package:player_effects_driver/src/equalizer_dsp_driver.dart';
 class PlayerEffectsHubImpl {
   final EqualizerDspDriver dspDriver = EqualizerDspDriver();
 
+  void registerDriver(dynamic driver) {}
+
   static const Map<String, List<double>> presets = {
     'Flat': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     'Rock': [4.0, 3.0, -1.5, -2.5, 1.0, 3.0, 4.0, 4.5, 5.0, 5.5],

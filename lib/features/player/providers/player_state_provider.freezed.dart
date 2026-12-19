@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'player_state_provider.dart';
@@ -9,6 +9,7 @@ part of 'player_state_provider.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -24,23 +25,29 @@ $PlayerStateCopyWith<PlayerState> get copyWith => _$PlayerStateCopyWithImpl<Play
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as PlayerState;
   properties
     ..add(DiagnosticsProperty('type', 'PlayerState'))
-    ..add(DiagnosticsProperty('currentTrackId', currentTrackId))..add(DiagnosticsProperty('sourceId', sourceId))..add(DiagnosticsProperty('sourceName', sourceName))..add(DiagnosticsProperty('isPlaying', isPlaying))..add(DiagnosticsProperty('isReady', isReady))..add(DiagnosticsProperty('isLoading', isLoading))..add(DiagnosticsProperty('hasError', hasError))..add(DiagnosticsProperty('errorMessage', errorMessage))..add(DiagnosticsProperty('currentTrack', currentTrack))..add(DiagnosticsProperty('position', position));
+    ..add(DiagnosticsProperty('currentTrackId', _this.currentTrackId))..add(DiagnosticsProperty('sourceId', _this.sourceId))..add(DiagnosticsProperty('sourceName', _this.sourceName))..add(DiagnosticsProperty('isPlaying', _this.isPlaying))..add(DiagnosticsProperty('isReady', _this.isReady))..add(DiagnosticsProperty('isLoading', _this.isLoading))..add(DiagnosticsProperty('hasError', _this.hasError))..add(DiagnosticsProperty('errorMessage', _this.errorMessage))..add(DiagnosticsProperty('currentTrack', _this.currentTrack))..add(DiagnosticsProperty('position', _this.position));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerState&&(identical(other.currentTrackId, currentTrackId) || other.currentTrackId == currentTrackId)&&(identical(other.sourceId, sourceId) || other.sourceId == sourceId)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.isReady, isReady) || other.isReady == isReady)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.currentTrack, currentTrack) || other.currentTrack == currentTrack)&&(identical(other.position, position) || other.position == position));
+  final _this = this as PlayerState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlayerState&&(identical(other.currentTrackId, _this.currentTrackId) || other.currentTrackId == _this.currentTrackId)&&(identical(other.sourceId, _this.sourceId) || other.sourceId == _this.sourceId)&&(identical(other.sourceName, _this.sourceName) || other.sourceName == _this.sourceName)&&(identical(other.isPlaying, _this.isPlaying) || other.isPlaying == _this.isPlaying)&&(identical(other.isReady, _this.isReady) || other.isReady == _this.isReady)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.hasError, _this.hasError) || other.hasError == _this.hasError)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.currentTrack, _this.currentTrack) || other.currentTrack == _this.currentTrack)&&(identical(other.position, _this.position) || other.position == _this.position));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentTrackId,sourceId,sourceName,isPlaying,isReady,isLoading,hasError,errorMessage,currentTrack,position);
+int get hashCode {
+  final _this = this as PlayerState;
+  return Object.hash(runtimeType,_this.currentTrackId,_this.sourceId,_this.sourceName,_this.isPlaying,_this.isReady,_this.isLoading,_this.hasError,_this.errorMessage,_this.currentTrack,_this.position);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'PlayerState(currentTrackId: $currentTrackId, sourceId: $sourceId, sourceName: $sourceName, isPlaying: $isPlaying, isReady: $isReady, isLoading: $isLoading, hasError: $hasError, errorMessage: $errorMessage, currentTrack: $currentTrack, position: $position)';
+  final _this = this as PlayerState;
+  return 'PlayerState(currentTrackId: ${_this.currentTrackId}, sourceId: ${_this.sourceId}, sourceName: ${_this.sourceName}, isPlaying: ${_this.isPlaying}, isReady: ${_this.isReady}, isLoading: ${_this.isLoading}, hasError: ${_this.hasError}, errorMessage: ${_this.errorMessage}, currentTrack: ${_this.currentTrack}, position: ${_this.position})';
 }
 
 
@@ -69,7 +76,7 @@ class _$PlayerStateCopyWithImpl<$Res>
 /// Create a copy of PlayerState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? currentTrackId = freezed,Object? sourceId = freezed,Object? sourceName = freezed,Object? isPlaying = null,Object? isReady = null,Object? isLoading = null,Object? hasError = null,Object? errorMessage = freezed,Object? currentTrack = freezed,Object? position = null,}) {
-  return _then(_self.copyWith(
+  return _then(PlayerState(
 currentTrackId: freezed == currentTrackId ? _self.currentTrackId : currentTrackId // ignore: cast_nullable_to_non_nullable
 as String?,sourceId: freezed == sourceId ? _self.sourceId : sourceId // ignore: cast_nullable_to_non_nullable
 as String?,sourceName: freezed == sourceName ? _self.sourceName : sourceName // ignore: cast_nullable_to_non_nullable
@@ -244,23 +251,25 @@ _$PlayerStateCopyWith<_PlayerState> get copyWith => __$PlayerStateCopyWithImpl<_
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
+    properties
     ..add(DiagnosticsProperty('type', 'PlayerState'))
     ..add(DiagnosticsProperty('currentTrackId', currentTrackId))..add(DiagnosticsProperty('sourceId', sourceId))..add(DiagnosticsProperty('sourceName', sourceName))..add(DiagnosticsProperty('isPlaying', isPlaying))..add(DiagnosticsProperty('isReady', isReady))..add(DiagnosticsProperty('isLoading', isLoading))..add(DiagnosticsProperty('hasError', hasError))..add(DiagnosticsProperty('errorMessage', errorMessage))..add(DiagnosticsProperty('currentTrack', currentTrack))..add(DiagnosticsProperty('position', position));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerState&&(identical(other.currentTrackId, currentTrackId) || other.currentTrackId == currentTrackId)&&(identical(other.sourceId, sourceId) || other.sourceId == sourceId)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.isReady, isReady) || other.isReady == isReady)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.currentTrack, currentTrack) || other.currentTrack == currentTrack)&&(identical(other.position, position) || other.position == position));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlayerState&&(identical(other.currentTrackId, currentTrackId) || other.currentTrackId == currentTrackId)&&(identical(other.sourceId, sourceId) || other.sourceId == sourceId)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.isPlaying, isPlaying) || other.isPlaying == isPlaying)&&(identical(other.isReady, isReady) || other.isReady == isReady)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.currentTrack, currentTrack) || other.currentTrack == currentTrack)&&(identical(other.position, position) || other.position == position));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentTrackId,sourceId,sourceName,isPlaying,isReady,isLoading,hasError,errorMessage,currentTrack,position);
+int get hashCode {
+    return Object.hash(runtimeType,currentTrackId,sourceId,sourceName,isPlaying,isReady,isLoading,hasError,errorMessage,currentTrack,position);
+}
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'PlayerState(currentTrackId: $currentTrackId, sourceId: $sourceId, sourceName: $sourceName, isPlaying: $isPlaying, isReady: $isReady, isLoading: $isLoading, hasError: $hasError, errorMessage: $errorMessage, currentTrack: $currentTrack, position: $position)';
+    return 'PlayerState(currentTrackId: $currentTrackId, sourceId: $sourceId, sourceName: $sourceName, isPlaying: $isPlaying, isReady: $isReady, isLoading: $isLoading, hasError: $hasError, errorMessage: $errorMessage, currentTrack: $currentTrack, position: $position)';
 }
 
 

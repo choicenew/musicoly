@@ -17,8 +17,8 @@ class SourceSelectorWidget extends StatelessWidget {
       itemBuilder: (context) {
         return platforms.map((p) {
           return PopupMenuItem<String>(
-            value: p,
-            child: Text(p.toUpperCase()),
+            value: p.name,
+            child: Text(p.name.toUpperCase()),
           );
         }).toList();
       },
