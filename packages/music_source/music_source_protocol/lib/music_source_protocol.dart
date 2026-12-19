@@ -1,5 +1,6 @@
 library music_source_protocol;
 
+export 'package:pyro_media_models/pyro_media_models.dart';
 export 'src/entities/track_entity.dart';
 export 'src/entities/album_entity.dart';
 export 'src/entities/artist_entity.dart';

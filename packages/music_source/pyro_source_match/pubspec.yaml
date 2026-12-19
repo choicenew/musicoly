@@ -1,0 +1,21 @@
+name: pyro_source_match
+description: Universal source matching, candidate rank scoring, and stream persistence bridge for PyroMagma.
+version: 1.0.0
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: ">=3.10.0"
+
+
+dependencies:
+  flutter:
+    sdk: flutter
+  isar_community: ^3.4.1
+  dio: ^5.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.15.0
+  isar_community_generator: ^3.4.1

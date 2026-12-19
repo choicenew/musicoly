@@ -10,5 +10,10 @@ dependencies:
   meta: ^1.9.0
   dio: ^5.4.3+1
   crypto: ^3.0.3
+  http: ^1.2.2
+  hetu_script:
+    git:
+      url: https://github.com/hetu-script/hetu-script.git
+      path: packages/hetu_script
   music_source_protocol:
     path: ../music_source_protocol

@@ -1,4 +1,7 @@
+import 'package:audio_player_ui/audio_player_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:music_source_ui/music_source_ui.dart';
+import 'package:storage_backup_ui/storage_backup_ui.dart';
 import 'package:pyro_music/core/config/route_tokens.dart';
 import 'package:pyro_music/features/album/presentation/album_page.dart';
 import 'package:pyro_music/features/artist/presentation/artist_page.dart';
@@ -63,6 +66,14 @@ final router = GoRouter(
               builder: (context, state) =>
                   PlaylistPage(playlistId: state.pathParameters['id']!),
             ),
+            GoRoute(
+              path: 'plugins',
+              builder: (context, state) => const PluginManagerPage(),
+            ),
+            GoRoute(
+              path: 'backup-restore',
+              builder: (context, state) => const BackupRestorePageUI(),
+            ),
           ],
         ),
       ],
@@ -74,6 +85,12 @@ final router = GoRouter(
     GoRoute(
       path: RouteTokens.player,
       builder: (context, state) => const PlayerPage(),
+    ),
+    GoRoute(
+      path: RouteTokens.carMode,
+      builder: (context, state) => CarModeView(
+        onExit: () => context.pop(),
+      ),
     ),
   ],
 );

@@ -1,0 +1,42 @@
+// Radio Browser (.ht) Plugin for Musicoly
+// Free, open-source community internet radio directory (https://www.radio-browser.info)
+
+external fun httpGet(url: str, {headers})
+external fun jsonDecode(source: str)
+
+fun getPluginManifest() {
+  return {
+    id: 'radio_browser_ht',
+    name: 'Radio Browser (Internet Radio)',
+    version: '1.0.0',
+    type: 'radio',
+  }
+}
+
+fun searchStations(query: str, {limit = 20}) {
+  final url = 'https://de1.api.radio-browser.info/json/stations/search?name=${query}&limit=${limit}&hidebroken=true&order=clickcount&reverse=true'
+  final resp = httpGet(url, headers: {
+    'User-Agent': 'Musicoly/1.0',
+  })
+  if (resp['statusCode'] != 200) {
+    return []
+  }
+  final list = jsonDecode(resp['body'])
+  final results = []
+  for (var item in list) {
+    results.add({
+      id: item['stationuuid'],
+      title: item['name'],
+      sourceId: 'radio_browser_ht',
+      coverUrl: item['favicon'],
+      contentUrl: item['url_resolved'] ?? item['url'],
+      creators: {
+        broadcaster: item['country'] ?? 'Radio',
+      },
+      tags: ['radio', item['codec'] ?? 'stream'],
+      bitrate: item['bitrate'],
+      isPlayable: true,
+    })
+  }
+  return results
+}

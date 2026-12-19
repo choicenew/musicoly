@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:theme_aesthetic_protocol/theme_aesthetic_protocol.dart';
+import 'package:theme_aesthetic_ui/theme_aesthetic_ui.dart';
 import 'package:pyro_music/features/settings/providers/user_preferences_provider.dart';
 import 'package:pyro_music/presentation/widgets/color_scheme_picker_dialog.dart';
 import 'package:pyro_music/generated/app_localizations.dart';
@@ -71,6 +73,22 @@ class AppearanceSettings extends ConsumerWidget {
                     builder: (context) => const ColorSchemePickerDialog(),
                   ),
                 ),
+              ),
+              const Divider(height: 24),
+              ThemeSwitcherUI(
+                currentTokens: AestheticTokens(
+                  preset: AestheticPreset.macOSGlass,
+                  primaryColor: Theme.of(context).colorScheme.primary,
+                ),
+                onPresetSelected: (preset) {
+                  debugPrint('AppearanceSettings: selected preset $preset');
+                },
+                onMoodSelected: (mood) {
+                  debugPrint('AppearanceSettings: selected mood $mood');
+                },
+                onSeedColorSelected: (color) {
+                  debugPrint('AppearanceSettings: selected seed color $color');
+                },
               ),
             ],
           ),

@@ -6,5 +6,7 @@ class StorageBackupConnector {
 
   static void registerAll() {
     hub.registerDriver(LocalJsonBackupDriver());
+    hub.registerPlaylistDriver(M3uPlaylistDriver());
+    hub.registerPlaylistDriver(CsvPlaylistDriver());
   }
 }

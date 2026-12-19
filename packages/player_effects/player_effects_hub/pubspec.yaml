@@ -11,3 +11,5 @@ dependencies:
     sdk: flutter
   player_effects_protocol:
     path: ../player_effects_protocol
+  player_effects_driver:
+    path: ../player_effects_driver

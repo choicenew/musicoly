@@ -1,0 +1,25 @@
+name: pyro_lx_music_driver
+description: Standalone LX Music (洛雪音乐) Driver implementing SourceExecutor via JsRuntimeCore and LxMusicAdapterModule.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pyro_js_plugin_core:
+    path: ../pyro_js_plugin_core
+  pyro_fetch_protocol:
+    path: ../../core/pyro_fetch_protocol
+  pyro_media_models:
+    path: ../../media/pyro_media_models
+  pyro_media_mapper:
+    path: ../../media/pyro_media_mapper
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

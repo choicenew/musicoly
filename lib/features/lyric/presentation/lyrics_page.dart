@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:visual_stage_ui/visual_stage_ui.dart';
 import 'package:pyro_music/features/lyric/controllers/lyric_controller.dart';
 import 'package:pyro_music/features/player/providers/player_state_provider.dart';
 import 'package:pyro_music/presentation/widgets/common/loading_indicator.dart';
@@ -82,9 +83,10 @@ class LyricsPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: currentTrack == null
-          ? Center(child: Text(l10n.no_track_playing))
-          : ValueListenableBuilder(
+      body: DynamicLyricStage(
+        child: currentTrack == null
+            ? Center(child: Text(l10n.no_track_playing))
+            : ValueListenableBuilder(
               valueListenable: lyricController.currentLyrics,
               builder: (context, lyrics, _) {
                 if (lyrics == null) {
@@ -112,6 +114,7 @@ class LyricsPage extends ConsumerWidget {
                 );
               },
             ),
+      ),
     );
   }
 

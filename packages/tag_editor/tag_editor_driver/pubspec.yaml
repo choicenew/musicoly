@@ -12,3 +12,7 @@ dependencies:
   metadata_god: ^1.0.0
   tag_editor_protocol:
     path: ../tag_editor_protocol
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

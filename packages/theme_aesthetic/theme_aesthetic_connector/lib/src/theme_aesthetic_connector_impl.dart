@@ -10,6 +10,7 @@ class ThemeAestheticConnector {
       cardColor: tokens.surfaceColor,
       colorScheme: ColorScheme.dark(
         primary: tokens.primaryColor,
+        secondary: tokens.secondaryColor,
         surface: tokens.surfaceColor,
       ),
     );

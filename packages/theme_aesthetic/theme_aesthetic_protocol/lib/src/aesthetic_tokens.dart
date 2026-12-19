@@ -5,8 +5,11 @@ import 'aesthetic_preset.dart';
 class AestheticTokens {
   final AestheticPreset preset;
   final Color primaryColor;
+  final Color secondaryColor;
   final Color surfaceColor;
   final Color backgroundColor;
+  final List<Color> backgroundGradientColors;
+  final Color lyricAccentColor;
   final double glassBlurSigma;
   final double glassOpacity;
   final double cardRadius;
@@ -16,14 +19,20 @@ class AestheticTokens {
   const AestheticTokens({
     required this.preset,
     required this.primaryColor,
+    Color? secondaryColor,
     required this.surfaceColor,
     required this.backgroundColor,
+    List<Color>? backgroundGradientColors,
+    Color? lyricAccentColor,
     this.glassBlurSigma = 20.0,
     this.glassOpacity = 0.25,
     this.cardRadius = 16.0,
     this.isOledDark = false,
     this.enableJuicySpring = true,
-  });
+  })  : secondaryColor = secondaryColor ?? primaryColor,
+        backgroundGradientColors =
+            backgroundGradientColors ?? const [Color(0xFF0F172A), Color(0xFF090D16)],
+        lyricAccentColor = lyricAccentColor ?? primaryColor;
 
   factory AestheticTokens.forPreset(AestheticPreset preset, {Color? primaryColor}) {
     final primary = primaryColor ?? const Color(0xFF6366F1);

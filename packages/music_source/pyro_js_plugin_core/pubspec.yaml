@@ -1,0 +1,20 @@
+name: pyro_js_plugin_core
+description: A pure, modular JavaScript plugin runtime core for Flutter built on flutter_js.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_js: ^0.8.7
+  crypto: ^3.0.3
+  html: ^0.15.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

@@ -1,0 +1,27 @@
+// Example Hetu (.ht) Lyric Plugin for Musicoly
+// Compatible with HetuPluginDriver & pyro_hetu_script_engine
+
+external fun httpGet(url: str, {headers})
+external fun jsonDecode(source: str)
+
+fun getPluginManifest() {
+  return {
+    id: 'lrclib_lyrics_ht',
+    name: 'LRCLIB Lyrics (Hetu)',
+    version: '1.0.0',
+    type: 'lyric',
+  }
+}
+
+fun fetchLyrics(trackName: str, artistName: str) {
+  final url = 'https://lrclib.net/api/get?track_name=${trackName}&artist_name=${artistName}'
+  final resp = httpGet(url)
+  if (resp['statusCode'] != 200) {
+    return null
+  }
+  final data = jsonDecode(resp['body'])
+  return {
+    syncedLyrics: data['syncedLyrics'],
+    plainLyrics: data['plainLyrics'],
+  }
+}

@@ -17,4 +17,7 @@ class RouteTokens {
   static const String playlist = '/playlist/:id';
   static const String lyrics = '/lyrics';
   static const String player = '/player';
+  static const String carMode = '/car-mode';
+  static const String plugins = '/plugins';
+  static const String backupRestore = '/backup-restore';
 }

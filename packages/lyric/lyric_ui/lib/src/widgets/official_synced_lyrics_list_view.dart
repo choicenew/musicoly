@@ -9,6 +9,8 @@ class OfficialSyncedLyricsListViewUI extends StatefulWidget {
   final Function(Duration seekPosition)? onSeek;
   final double fontSize;
   final bool showTranslation;
+  final bool showRomanization;
+  final bool enableWordByWord;
 
   const OfficialSyncedLyricsListViewUI({
     super.key,
@@ -17,6 +19,8 @@ class OfficialSyncedLyricsListViewUI extends StatefulWidget {
     this.onSeek,
     this.fontSize = 24.0,
     this.showTranslation = true,
+    this.showRomanization = true,
+    this.enableWordByWord = true,
   });
 
   @override
@@ -97,7 +101,7 @@ class _OfficialSyncedLyricsListViewUIState extends State<OfficialSyncedLyricsLis
             child: Column(
               children: [
                 // 拼音 / 罗马音标注
-                if (line.romanization != null && line.romanization!.isNotEmpty) ...[
+                if (widget.showRomanization && line.romanization != null && line.romanization!.isNotEmpty) ...[
                   Text(
                     line.romanization!,
                     textAlign: TextAlign.center,
@@ -111,7 +115,7 @@ class _OfficialSyncedLyricsListViewUIState extends State<OfficialSyncedLyricsLis
 
                 // 逐字歌词/逐句歌词
                 WordByWordLyricWidgetUI(
-                  line: line,
+                  line: widget.enableWordByWord ? line : line.copyWith(words: const []),
                   currentPosition: widget.currentPosition,
                   isCurrentLine: isCurrent,
                   fontSize: widget.fontSize,

@@ -1,0 +1,48 @@
+// Podcast Search & RSS (.ht) Plugin for Musicoly
+// Uses public iTunes Podcast Search API & RSS feeds
+
+external fun httpGet(url: str, {headers})
+external fun jsonDecode(source: str)
+
+fun getPluginManifest() {
+  return {
+    id: 'podcast_itunes_rss_ht',
+    name: 'Podcasts (iTunes & RSS)',
+    version: '1.0.0',
+    type: 'podcast',
+  }
+}
+
+fun searchPodcasts(query: str, {limit = 20}) {
+  final url = 'https://itunes.apple.com/search?media=podcast&term=${query}&limit=${limit}'
+  final resp = httpGet(url)
+  if (resp['statusCode'] != 200) {
+    return []
+  }
+  final data = jsonDecode(resp['body'])
+  final results = []
+  for (var item in data['results']) {
+    results.add({
+      id: '${item["collectionId"]}',
+      title: item['collectionName'],
+      sourceId: 'podcast_itunes_rss_ht',
+      coverUrl: item['artworkUrl600'] ?? item['artworkUrl100'],
+      contentUrl: item['feedUrl'] ?? '',
+      creators: {
+        host: item['artistName'] ?? 'Podcast',
+      },
+      album: item['primaryGenreName'],
+      tags: ['podcast'],
+      isPlayable: false,
+    })
+  }
+  return results
+}
+
+fun fetchPodcastRss(feedUrl: str) {
+  final resp = httpGet(feedUrl)
+  if (resp['statusCode'] != 200) {
+    return null
+  }
+  return resp['body']
+}

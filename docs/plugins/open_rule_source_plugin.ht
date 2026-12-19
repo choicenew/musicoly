@@ -1,0 +1,142 @@
+/*
+ * ============================================================================
+ * Open Rule Source Plugin (Hetu)
+ * ============================================================================
+ * Follows STANDARD_PLUGIN_TEMPLATE.ht (Super Universal Hetu Plugin Template V2).
+ * Demonstrates a configurable, rule-driven music/media source.
+ */
+
+import 'module:http' as http;
+import 'module:host_webview' as webview;
+import 'module:storage' as storage;
+import 'module:html' as html;
+
+var HttpClient = http.HttpClient;
+var HttpBaseOptions = http.HttpBaseOptions;
+var Webview = webview.Webview;
+var Html = html.Html;
+
+class Source {
+  var id = 'org.musicoly.plugin.open_rule_source';
+  var name = 'Open Rule Source';
+  var version = '1.0.0';
+
+  fun manifest() {
+    return {
+      'id': id,
+      'name': name,
+      'version': version,
+      'contentType': 'music',
+      'defaultLanguage': 'en',
+      'isNsfw': false,
+      'riskLevel': 'safe',
+      'baseUrl': 'https://api.openrule.example.com',
+      'capabilities': ['search', 'detail', 'scrape'],
+      'methods': ['api', 'html'],
+      'supportsSearch': true,
+      'supportsExplore': false,
+      'supportsDetail': true,
+      'supportsScrobble': false,
+      'scrobbleTargetTypes': ['music']
+    };
+  }
+
+  var client;
+
+  fun init(context) {
+    var cookies = storage.get('open_rule_cookies');
+    var options = HttpBaseOptions(
+      headers: {
+        'user-agent': Webview.getUserAgent(),
+        'cookie': cookies != null ? cookies : '',
+        'accept': 'application/json, text/html'
+      }
+    );
+    client = HttpClient(options);
+  }
+
+  fun getConfigSchema() {
+    return [
+      {
+        'key': 'base_url',
+        'type': 'text',
+        'label': 'Rule Base URL',
+        'default': 'https://api.openrule.example.com'
+      },
+      {
+        'key': 'api_key',
+        'type': 'password',
+        'label': 'API Key (Optional)',
+        'default': ''
+      }
+    ];
+  }
+
+  async fun search(query, page, {config}) {
+    if (client == null) init(null);
+
+    var baseUrl = (config != null && config['base_url'] != null && config['base_url'] != '')
+        ? config['base_url']
+        : 'https://api.openrule.example.com';
+
+    var resp = await client.get('${baseUrl}/v1/search?q=${query}&page=${page}');
+    if (resp == null || resp['statusCode'] != 200) {
+      return [];
+    }
+
+    var results = [];
+    var items = resp['data'] != null ? resp['data']['items'] : [];
+    if (items != null) {
+      for (var raw in items) {
+        results.add({
+          'id': raw['id'],
+          'title': raw['title'],
+          'type': 'music',
+          'creators': {
+            'author': raw['artist'] != null ? raw['artist'] : 'Unknown Artist'
+          },
+          'thumbUrl': raw['coverUrl'],
+          'coverUrl': raw['coverUrl'],
+          'contentUrl': '${baseUrl}/track/${raw['id']}',
+          'mediaUrl': raw['streamUrl'],
+          'duration': raw['duration'] != null ? raw['duration'] : 0,
+          'album': raw['album'] != null ? raw['album'] : '',
+          'isCollection': false,
+          'tags': ['music', 'open-rule']
+        });
+      }
+    }
+    return results;
+  }
+
+  async fun getDetail(trackId, {config}) {
+    if (client == null) init(null);
+
+    var baseUrl = (config != null && config['base_url'] != null && config['base_url'] != '')
+        ? config['base_url']
+        : 'https://api.openrule.example.com';
+
+    var resp = await client.get('${baseUrl}/v1/tracks/${trackId}');
+    if (resp == null || resp['statusCode'] != 200) {
+      return null;
+    }
+
+    var raw = resp['data'];
+    return {
+      'id': raw['id'],
+      'title': raw['title'],
+      'type': 'music',
+      'creators': {
+        'author': raw['artist'] != null ? raw['artist'] : 'Unknown Artist'
+      },
+      'thumbUrl': raw['coverUrl'],
+      'coverUrl': raw['coverUrl'],
+      'contentUrl': '${baseUrl}/track/${raw['id']}',
+      'mediaUrl': raw['streamUrl'],
+      'duration': raw['duration'] != null ? raw['duration'] : 0,
+      'album': raw['album'] != null ? raw['album'] : '',
+      'description': raw['description'] != null ? raw['description'] : '',
+      'isCollection': false
+    };
+  }
+}

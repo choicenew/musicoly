@@ -9,5 +9,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  dio: ^5.4.3+1
   lyric_protocol:
     path: ../lyric_protocol
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

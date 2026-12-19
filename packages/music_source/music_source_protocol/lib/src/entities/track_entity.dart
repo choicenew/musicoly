@@ -1,28 +1,39 @@
 import 'package:meta/meta.dart';
 
+/// Music track entity aligned as a strict subset of `pyro_media_models`'s
+/// `MediaEntity` so plugins and JSON payloads are 100% compatible without
+/// any adapter layer.
 @immutable
 class TrackEntity {
   final String id;
-  final String platform;
-  final String name;
-  final String? imageUrl;
-  final List<String> artistNames;
-  final String? albumName;
-  final int durationMs;
+  final String title;
+  final String sourceId;
+  final String? coverUrl;
+  final String contentUrl;
+  final String? localPath;
+  final Map<String, String> creators;
+  final String? album;
+  final Duration? duration;
+  final int? bitrate;
+  final String? lyrics;
+  final List<String> tags;
   final bool isPlayable;
-  final String? audioStreamUrl;
   final Map<String, dynamic> metadata;
 
   const TrackEntity({
     required this.id,
-    required this.platform,
-    required this.name,
-    this.imageUrl,
-    this.artistNames = const [],
-    this.albumName,
-    required this.durationMs,
+    required this.title,
+    required this.sourceId,
+    this.coverUrl,
+    this.contentUrl = '',
+    this.localPath,
+    this.creators = const {},
+    this.album,
+    this.duration,
+    this.bitrate,
+    this.lyrics,
+    this.tags = const [],
     this.isPlayable = true,
-    this.audioStreamUrl,
     this.metadata = const {},
   });
 }

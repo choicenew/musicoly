@@ -50,7 +50,7 @@ class WordByWordLyricWidgetUI extends StatelessWidget {
     // 官方级 Apple Music 逐字音节填色与脉冲缩放动画
     return Wrap(
       alignment: WrapAlignment.center,
-      cross: WrapCrossAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: line.words.map((syllable) {
         final isPassed = currentPosition >= (syllable.startTime + syllable.duration);
         final isPlaying = currentPosition >= syllable.startTime &&

@@ -58,7 +58,7 @@ class MacOSCapsuleControlBar extends StatelessWidget {
               const SizedBox(width: 12.0),
               Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,

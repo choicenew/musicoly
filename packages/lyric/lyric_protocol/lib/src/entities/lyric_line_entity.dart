@@ -28,4 +28,20 @@ class LyricLineEntity {
     this.romanization,
     this.words = const [],
   });
+
+  LyricLineEntity copyWith({
+    Duration? startTime,
+    String? text,
+    String? translation,
+    String? romanization,
+    List<SyllableWordEntity>? words,
+  }) {
+    return LyricLineEntity(
+      startTime: startTime ?? this.startTime,
+      text: text ?? this.text,
+      translation: translation ?? this.translation,
+      romanization: romanization ?? this.romanization,
+      words: words ?? this.words,
+    );
+  }
 }

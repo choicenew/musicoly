@@ -1,3 +1,4 @@
+import 'package:audio_player_ui/audio_player_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:pyro_music/core/models/album_model.dart';
 
@@ -33,62 +34,15 @@ class AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return InkWell(
+    return JuicyAlbumCard(
+      title: showName ? album.name : '',
+      subtitle: showArtist ? album.artist : null,
+      coverImage: album.imageUrl != null ? NetworkImage(album.imageUrl!) : null,
+      width: width ?? 168.0,
+      height: height ?? 224.0,
+      heroTag: 'album_${album.id}',
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: width,
-        height: height,
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  album.imageUrl != null
-                      ? album.imageUrl!
-                      : 'assets/album-placeholder.png',
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  errorBuilder: (_, __, ___) => Image.asset(
-                    'assets/album-placeholder.png',
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                  ),
-                ),
-              ),
-            ),
-            if (showName) ...[
-              const SizedBox(height: 8),
-              Text(
-                album.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-            if (showArtist && album.artistNames.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                album.artistNames.join(', '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.textTheme.bodySmall?.color?.withAlpha(
-                      ((theme.textTheme.bodySmall?.color?.a ?? 255) * 0.7)
-                          .round()),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }
+                  ),

@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:audio_player_ui/audio_player_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -43,6 +44,31 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final playbackState = ref.watch(playbackStateProvider);
     final track = playerState.currentTrack;
     final l10n = AppLocalizations.of(context);
+    final lyricController = ref.watch(LyricController.provider);
+
+    if (track != null) {
+      final lyricLines = lyricController.currentLyrics.value?.lines
+              .map(
+                (line) => GlassLyricLine(
+                  timestamp: line.timestamp,
+                  text: line.text,
+                  translation: line.translation,
+                ),
+              )
+              .toList() ??
+          const <GlassLyricLine>[];
+
+      return GlassNowPlayingPage(
+        trackTitle: track.title,
+        artistName: track.artist,
+        albumName: track.album,
+        coverUrl: track.coverUrl,
+        lyrics: lyricLines,
+        onPrevious: () => ref.read(playerStateProvider.notifier).previous(),
+        onNext: () => ref.read(playerStateProvider.notifier).next(),
+        onClose: () => context.pop(),
+      );
+    }
     
     if (track == null) {
       return Scaffold(

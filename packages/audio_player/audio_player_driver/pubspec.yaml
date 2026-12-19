@@ -11,3 +11,7 @@ dependencies:
   just_audio: ^0.9.42
   audio_player_protocol:
     path: ../audio_player_protocol
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

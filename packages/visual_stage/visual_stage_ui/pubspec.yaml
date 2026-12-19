@@ -11,3 +11,5 @@ dependencies:
     sdk: flutter
   visual_stage_protocol:
     path: ../visual_stage_protocol
+  visual_stage_driver:
+    path: ../visual_stage_driver
