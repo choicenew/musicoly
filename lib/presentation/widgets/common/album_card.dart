@@ -36,7 +36,9 @@ class AlbumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return JuicyAlbumCard(
       title: showName ? album.name : '',
-      subtitle: showArtist ? album.artist : null,
+      subtitle: showArtist && album.artistNames.isNotEmpty
+          ? album.artistNames.join(', ')
+          : null,
       coverImage: album.imageUrl != null ? NetworkImage(album.imageUrl!) : null,
       width: width ?? 168.0,
       height: height ?? 224.0,
@@ -45,4 +47,3 @@ class AlbumCard extends StatelessWidget {
     );
   }
 }
-                  ),

@@ -79,6 +79,8 @@ class AppearanceSettings extends ConsumerWidget {
                 currentTokens: AestheticTokens(
                   preset: AestheticPreset.macOSGlass,
                   primaryColor: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                  surfaceColor: Theme.of(context).colorScheme.surface,
                 ),
                 onPresetSelected: (preset) {
                   debugPrint('AppearanceSettings: selected preset $preset');

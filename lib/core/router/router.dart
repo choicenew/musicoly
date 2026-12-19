@@ -1,4 +1,4 @@
-import 'package:audio_player_ui/audio_player_ui.dart';
+import 'package:audio_player_ui/audio_player_ui.dart' hide PlayerPage;
 import 'package:go_router/go_router.dart';
 import 'package:music_source_ui/music_source_ui.dart';
 import 'package:storage_backup_ui/storage_backup_ui.dart';

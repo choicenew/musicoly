@@ -50,7 +50,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       final lyricLines = lyricController.currentLyrics.value?.lines
               .map(
                 (line) => GlassLyricLine(
-                  timestamp: line.timestamp,
+                  timestamp: line.time,
                   text: line.text,
                   translation: line.translation,
                 ),
@@ -59,10 +59,12 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           const <GlassLyricLine>[];
 
       return GlassNowPlayingPage(
-        trackTitle: track.title,
-        artistName: track.artist,
-        albumName: track.album,
-        coverUrl: track.coverUrl,
+        trackTitle: track.name,
+        artistName: track.artistNames.isNotEmpty
+            ? track.artistNames.join(', ')
+            : 'Unknown Artist',
+        albumName: track.albumName,
+        coverUrl: track.imageUrl,
         lyrics: lyricLines,
         onPrevious: () => ref.read(playerStateProvider.notifier).previous(),
         onNext: () => ref.read(playerStateProvider.notifier).next(),
