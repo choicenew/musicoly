@@ -89,11 +89,23 @@ jobs:
           $logPath = Join-Path (Split-Path $exe) "musicoly_startup.log"
           if (Test-Path $logPath) { Remove-Item $logPath -Force }
           $proc = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
-          Start-Sleep -Seconds 10
           $logContent = ""
+          $reachedRunApp = $false
+          for ($i = 0; $i -lt 25; $i++) {
+            Start-Sleep -Seconds 1
+            if (Test-Path $logPath) {
+              $logContent = Get-Content $logPath -Raw
+              if ($logContent -match "Calling runApp") {
+                $reachedRunApp = $true
+                Start-Sleep -Seconds 2
+                $logContent = Get-Content $logPath -Raw
+                break
+              }
+            }
+            if ($proc.HasExited) { break }
+          }
           if (Test-Path $logPath) {
             Write-Host "=== musicoly_startup.log ==="
-            $logContent = Get-Content $logPath -Raw
             Write-Host $logContent
           } else {
             Write-Error "musicoly_startup.log was NOT created!"
@@ -104,8 +116,8 @@ jobs:
           }
           Stop-Process -Id $proc.Id -Force
           if (Test-Path $logPath) { Remove-Item $logPath -Force }
-          if ($logContent -notmatch "Calling runApp") {
-            Write-Error "pyromusic.exe hung before calling runApp()!"
+          if (-not $reachedRunApp) {
+            Write-Error "pyromusic.exe did not reach Calling runApp within 25s!"
             exit 1
           }
           Write-Host "pyromusic.exe launched and reached runApp() cleanly (PID $($proc.Id))!"

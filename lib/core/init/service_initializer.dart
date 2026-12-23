@@ -163,7 +163,7 @@ class ServiceInitializer {
     // 自动发现并注册（会调用 initialize 方法）
     try {
       log('ServiceInitializer: autoDiscoverAndRegister...');
-      await registry.autoDiscoverAndRegister().timeout(const Duration(seconds: 3));
+      await registry.autoDiscoverAndRegister(onLog: log).timeout(const Duration(seconds: 3));
       log('ServiceInitializer: autoDiscoverAndRegister done');
     } catch (e) {
       log('ServiceInitializer: autoDiscoverAndRegister failed/timed out: $e');

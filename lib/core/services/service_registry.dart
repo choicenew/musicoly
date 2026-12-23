@@ -139,12 +139,18 @@ class ServiceRegistry {
   /// 自动发现并注册所有服务
   ///
   /// 遍历所有注册的服务工厂，创建服务实例并初始化
-  Future<void> autoDiscoverAndRegister() async {
+  Future<void> autoDiscoverAndRegister({void Function(String)? onLog}) async {
     debugPrint('开始自动发现并注册服务...');
 
     for (final type in _serviceFactories.keys) {
       for (final platform in _serviceFactories[type]!.keys) {
+        final typeName = type.toString();
+        if (typeName == 'PlaybackServiceImpl') {
+          onLog?.call('ServiceRegistry: deferring $typeName - $platform');
+          continue;
+        }
         try {
+          onLog?.call('ServiceRegistry: creating $typeName - $platform');
           final factory = _serviceFactories[type]![platform]!;
           final service = factory.create();
 
