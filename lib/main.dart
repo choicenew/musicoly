@@ -32,24 +32,37 @@ void main() async {
   );
 
   // 初始化核心服务
-  await ServiceInitializer.initialize(isar);
+  try {
+    await ServiceInitializer.initialize(isar);
+  } catch (e, st) {
+    debugPrint('ServiceInitializer.initialize failed: $e\n$st');
+  }
 
   // 处理深层链接
-  final appLinks = AppLinks();
-  appLinks.uriLinkStream.listen((uri) {
-    final scrobblerManager = ServiceRegistry().getService<ScrobblerManager>('scrobbler_manager');
-    scrobblerManager?.handleDeepLink(uri);
-  });
+  try {
+    final appLinks = AppLinks();
+    appLinks.uriLinkStream.listen((uri) {
+      final scrobblerManager = ServiceRegistry().getService<ScrobblerManager>('scrobbler_manager');
+      scrobblerManager?.handleDeepLink(uri);
+    });
+  } catch (e) {
+    debugPrint('AppLinks init failed: $e');
+  }
 
   // 初始化 AudioService
-  audioHandler = await AudioService.init(
-    builder: () => PyroAudioHandler(),
-    config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.pyromusic.app.channel.audio',
-      androidNotificationChannelName: 'Pyro Music Playback',
-      androidNotificationOngoing: true,
-    ),
-  );
+  try {
+    audioHandler = await AudioService.init(
+      builder: () => PyroAudioHandler(),
+      config: const AudioServiceConfig(
+        androidNotificationChannelId: 'com.pyromusic.app.channel.audio',
+        androidNotificationChannelName: 'Pyro Music Playback',
+        androidNotificationOngoing: true,
+      ),
+    );
+  } catch (e, st) {
+    debugPrint('AudioService.init failed: $e\n$st');
+    audioHandler = PyroAudioHandler();
+  }
 
   runApp(const ProviderScope(child: PyroMusicApp()));
 }
