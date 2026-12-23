@@ -7,19 +7,27 @@ import 'package:pyro_music/core/services/service_registry.dart';
 import 'package:pyro_music/core/database/isar/entities/track_entity.dart';
 
 class PyroAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
-  late final PlayerService _playerService;
-  late final Isar _isar;
+  PlayerService? _playerService;
+  Isar? _isar;
   
   PyroAudioHandler() {
     final registry = ServiceRegistry();
-    _playerService = registry.getService<PlayerService>('player_service')!;
-    _isar = GetIt.instance<Isar>();
-    _init();
+    _playerService = registry.getService<PlayerService>('player_service');
+    if (GetIt.instance.isRegistered<Isar>()) {
+      _isar = GetIt.instance<Isar>();
+    }
+    if (_playerService != null && _isar != null) {
+      _init();
+    }
   }
 
   void _init() {
+    final playerService = _playerService;
+    final isar = _isar;
+    if (playerService == null || isar == null) return;
+
     // 监听播放器状态并映射到 AudioService
-    _playerService.playback.playbackStateStream.listen((state) {
+    playerService.playback.playbackStateStream.listen((state) {
       playbackState.add(playbackState.value.copyWith(
         controls: [
           MediaControl.skipToPrevious,
@@ -38,18 +46,18 @@ class PyroAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
       ));
     });
 
-    _playerService.playback.positionStream.listen((pos) {
+    playerService.playback.positionStream.listen((pos) {
       playbackState.add(playbackState.value.copyWith(updatePosition: pos));
     });
     
     // 监听当前轨道变化
-    _playerService.playback.currentTrackStream.listen((trackId) async {
+    playerService.playback.currentTrackStream.listen((trackId) async {
       if (trackId == null) {
         mediaItem.add(null);
         return;
       }
       
-      final track = await _isar.trackEntitys.filter().trackIdEqualTo(trackId).findFirst();
+      final track = await isar.trackEntitys.filter().trackIdEqualTo(trackId).findFirst();
       if (track != null) {
         mediaItem.add(MediaItem(
           id: track.trackId,
@@ -78,25 +86,26 @@ class PyroAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler {
 
   @override
   Future<void> play() {
-    final trackId = _playerService.currentTrackId;
-    if (trackId != null) {
-      return _playerService.play(trackId: trackId);
+    final playerService = _playerService;
+    final trackId = playerService?.currentTrackId;
+    if (playerService != null && trackId != null) {
+      return playerService.play(trackId: trackId);
     }
     return Future.value();
   }
 
   @override
-  Future<void> pause() => _playerService.pause();
+  Future<void> pause() => _playerService?.pause() ?? Future.value();
 
   @override
-  Future<void> stop() => _playerService.stop();
+  Future<void> stop() => _playerService?.stop() ?? Future.value();
 
   @override
-  Future<void> seek(Duration position) => _playerService.seekTo(position);
+  Future<void> seek(Duration position) => _playerService?.seekTo(position) ?? Future.value();
 
   @override
-  Future<void> skipToNext() => _playerService.next();
+  Future<void> skipToNext() => _playerService?.next() ?? Future.value();
 
   @override
-  Future<void> skipToPrevious() => _playerService.previous();
+  Future<void> skipToPrevious() => _playerService?.previous() ?? Future.value();
 }

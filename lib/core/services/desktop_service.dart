@@ -54,29 +54,49 @@ class DesktopService extends BaseService with TrayListener, WindowListener {
     if (_isInitialized) return;
 
     // Initialize Window Manager
-    await windowManager.ensureInitialized();
-    windowManager.addListener(this);
-    await windowManager.setPreventClose(true); // Handle close manually
+    try {
+      await windowManager.ensureInitialized();
+      windowManager.addListener(this);
+      await windowManager.setPreventClose(true); // Handle close manually
+    } catch (e) {
+      debugPrint('DesktopService windowManager init failed: $e');
+    }
 
     // Initialize Tray Manager
-    await trayManager.setIcon(
-      Platform.isWindows ? 'assets/pyro_music-logo.ico' : 'assets/pyro_music-logo.png',
-    );
-    trayManager.addListener(this);
+    try {
+      await trayManager.setIcon(
+        Platform.isWindows ? 'assets/pyro_music-logo.ico' : 'assets/pyro_music-logo.png',
+      );
+      trayManager.addListener(this);
+    } catch (e) {
+      debugPrint('DesktopService trayManager init failed: $e');
+    }
 
     // Initialize Local Notifier
-    await localNotifier.setup(
-      appName: 'Pyro Music',
-      shortcutPolicy: ShortcutPolicy.requireCreate,
-    );
+    try {
+      await localNotifier.setup(
+        appName: 'Pyro Music',
+        shortcutPolicy: ShortcutPolicy.requireCreate,
+      );
+    } catch (e) {
+      debugPrint('DesktopService localNotifier init failed: $e');
+    }
 
     // Initialize SMTC (Windows only)
     if (Platform.isWindows) {
-      _setupSMTC();
+      try {
+        _setupSMTC();
+      } catch (e) {
+        debugPrint('DesktopService SMTC init failed: $e');
+      }
     }
 
     _isInitialized = true;
-    _updateTrayMenu();
+    try {
+      _updateTrayMenu();
+    } catch (e) {
+      debugPrint('DesktopService updateTrayMenu failed: $e');
+    }
   }
 
   @override

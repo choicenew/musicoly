@@ -44,23 +44,33 @@ class ServiceInitializer {
     final registry = ServiceRegistry();
     final platformRegistry = PlatformRegistry();
 
-    // 初始化 MetadataGod
-    MetadataGod.initialize();
+    // 0. 注册底层数据库（优先注册，防止后续可选模块失败导致数据库未就绪）
+    if (!GetIt.instance.isRegistered<Isar>()) {
+      GetIt.instance.registerSingleton<Isar>(isar);
+    }
 
-    // 0. 注册底层数据库
-    GetIt.instance.registerSingleton<Isar>(isar);
+    // 初始化 MetadataGod（独立容错）
+    try {
+      MetadataGod.initialize();
+    } catch (e) {
+      debugPrint('MetadataGod.initialize failed: $e');
+    }
 
     // 0.1 注册五层架构子包连接器 (Connector Assembly Line)
-    MusicSourceConnector.registerAll();
-    AudioPlayerConnector.registerAll();
-    ScrobblerConnector.registerAll();
-    LyricConnector.initialize();
-    StorageBackupConnector.registerAll();
-    PlayerEffectsConnector.registerAll();
-    // 注入 SponsorBlock & TagEditor 集群连接器
-    final _sbConnector = SponsorBlockConnector.instance;
-    final _teConnector = TagEditorConnector.instance;
-    debugPrint('SponsorBlock and TagEditor connectors initialized: $_sbConnector, $_teConnector');
+    try {
+      MusicSourceConnector.registerAll();
+      AudioPlayerConnector.registerAll();
+      ScrobblerConnector.registerAll();
+      LyricConnector.initialize();
+      StorageBackupConnector.registerAll();
+      PlayerEffectsConnector.registerAll();
+      // 注入 SponsorBlock & TagEditor 集群连接器
+      final sbConnector = SponsorBlockConnector.instance;
+      final teConnector = TagEditorConnector.instance;
+      debugPrint('SponsorBlock and TagEditor connectors initialized: $sbConnector, $teConnector');
+    } catch (e) {
+      debugPrint('Connector initialization failed: $e');
+    }
 
 
 

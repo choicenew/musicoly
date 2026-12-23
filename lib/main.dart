@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
@@ -15,56 +18,121 @@ import 'package:pyro_music/core/services/service_registry.dart';
 import 'package:audio_service/audio_service.dart' hide PlaybackState;
 import 'package:app_links/app_links.dart';
 
-late AudioHandler audioHandler;
+AudioHandler? audioHandler;
+
+void _logStartup(String message) {
+  debugPrint(message);
+  try {
+    final exeDir = File(Platform.resolvedExecutable).parent.path;
+    final logFile = File('$exeDir${Platform.pathSeparator}musicoly_startup.log');
+    logFile.writeAsStringSync(
+      '[${DateTime.now().toIso8601String()}] $message\n',
+      mode: FileMode.append,
+      flush: true,
+    );
+  } catch (_) {}
+}
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (details) {
+      _logStartup('FlutterError: ${details.exceptionAsString()}\n${details.stack}');
+    };
 
-  // 初始化数据库
-  final dir = await getApplicationDocumentsDirectory();
-  final isar = await Isar.open(
-    [
-      TrackEntitySchema,
-      PlaylistEntitySchema,
-      LyricsEntitySchema,
-    ],
-    directory: dir.path,
-  );
+    _logStartup('Starting Musicoly...');
 
-  // 初始化核心服务
-  try {
-    await ServiceInitializer.initialize(isar);
-  } catch (e, st) {
-    debugPrint('ServiceInitializer.initialize failed: $e\n$st');
-  }
+    // 初始化数据库（带多路径回退与可见错误页）
+    Isar? isar;
+    Object? dbError;
+    StackTrace? dbStack;
+    for (final getDir in [
+      getApplicationDocumentsDirectory,
+      getApplicationSupportDirectory,
+      getTemporaryDirectory,
+    ]) {
+      try {
+        final dir = await getDir();
+        if (!await dir.exists()) {
+          await dir.create(recursive: true);
+        }
+        isar = await Isar.open(
+          [
+            TrackEntitySchema,
+            PlaylistEntitySchema,
+            LyricsEntitySchema,
+          ],
+          directory: dir.path,
+        );
+        _logStartup('Isar opened at ${dir.path}');
+        break;
+      } catch (e, st) {
+        dbError = e;
+        dbStack = st;
+        _logStartup('Isar.open failed: $e\n$st');
+      }
+    }
 
-  // 处理深层链接
-  try {
-    final appLinks = AppLinks();
-    appLinks.uriLinkStream.listen((uri) {
-      final scrobblerManager = ServiceRegistry().getService<ScrobblerManager>('scrobbler_manager');
-      scrobblerManager?.handleDeepLink(uri);
-    });
-  } catch (e) {
-    debugPrint('AppLinks init failed: $e');
-  }
+    if (isar == null) {
+      runApp(
+        MaterialApp(
+          home: Scaffold(
+            backgroundColor: const Color(0xFF0F172A),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: SelectableText(
+                  'Failed to initialize database:\n$dbError\n\n$dbStack',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
 
-  // 初始化 AudioService
-  try {
-    audioHandler = await AudioService.init(
-      builder: () => PyroAudioHandler(),
-      config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.pyromusic.app.channel.audio',
-        androidNotificationChannelName: 'Pyro Music Playback',
-        androidNotificationOngoing: true,
-      ),
-    );
-  } catch (e, st) {
-    debugPrint('AudioService.init failed: $e\n$st');
-    audioHandler = PyroAudioHandler();
-  }
+    // 初始化核心服务
+    try {
+      await ServiceInitializer.initialize(isar);
+      _logStartup('ServiceInitializer completed');
+    } catch (e, st) {
+      _logStartup('ServiceInitializer.initialize failed: $e\n$st');
+    }
 
-  runApp(const ProviderScope(child: PyroMusicApp()));
+    // 处理深层链接
+    try {
+      final appLinks = AppLinks();
+      appLinks.uriLinkStream.listen((uri) {
+        final scrobblerManager = ServiceRegistry().getService<ScrobblerManager>('scrobbler_manager');
+        scrobblerManager?.handleDeepLink(uri);
+      });
+    } catch (e) {
+      _logStartup('AppLinks init failed: $e');
+    }
+
+    // 仅在移动端初始化 AudioService，桌面端由 DesktopService 负责 SMTC / MPRIS
+    if (Platform.isAndroid || Platform.isIOS) {
+      try {
+        audioHandler = await AudioService.init(
+          builder: () => PyroAudioHandler(),
+          config: const AudioServiceConfig(
+            androidNotificationChannelId: 'com.pyromusic.app.channel.audio',
+            androidNotificationChannelName: 'Pyro Music Playback',
+            androidNotificationOngoing: true,
+          ),
+        );
+      } catch (e, st) {
+        _logStartup('AudioService.init failed: $e\n$st');
+      }
+    }
+
+    _logStartup('Calling runApp...');
+    runApp(const ProviderScope(child: PyroMusicApp()));
+  }, (error, stack) {
+    _logStartup('Uncaught zone error: $error\n$stack');
+  });
 }
 
 /// 自定义滚动行为，全局启用弹性滚动
