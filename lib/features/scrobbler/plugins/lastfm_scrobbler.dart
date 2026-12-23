@@ -10,7 +10,7 @@ import 'package:pyro_music/core/services/base_service.dart';
 
 /// Last.fm Scrobbler 插件实现
 class LastfmScrobbler extends BaseService {
-  bool _enabled = true;
+  bool _enabled = false;
   String? _sessionKey;
   String? _username;
   final _dio = Dio(BaseOptions(baseUrl: 'https://ws.audioscrobbler.com/2.0/'));
@@ -36,8 +36,16 @@ class LastfmScrobbler extends BaseService {
 
   @override
   Future<void> initialize() async {
-    _sessionKey = await _storage.read(key: 'lastfm_session_key');
-    _username = await _storage.read(key: 'lastfm_username');
+    if (!_enabled) {
+      debugPrint('Last.fm Scrobbler 未启用，跳过安全存储读取');
+      return;
+    }
+    try {
+      _sessionKey = await _storage.read(key: 'lastfm_session_key');
+      _username = await _storage.read(key: 'lastfm_username');
+    } catch (e) {
+      debugPrint('Last.fm Scrobbler 安全存储读取失败: $e');
+    }
     debugPrint('Last.fm Scrobbler 初始化: ${isAuthenticated ? "已登录 ($_username)" : "未登录"}');
   }
 

@@ -13,6 +13,7 @@ import 'package:pyro_music/core/database/isar/entities/index.dart';
 import 'package:pyro_music/core/init/service_initializer.dart';
 import 'package:pyro_music/core/services/pyro_audio_handler.dart';
 import 'package:pyro_music/presentation/widgets/keyboard_shortcuts_handler.dart';
+import 'package:pyro_music/core/services/base_service.dart';
 import 'package:pyro_music/core/services/scrobbler_manager.dart';
 import 'package:pyro_music/core/services/service_registry.dart';
 import 'package:audio_service/audio_service.dart' hide PlaybackState;
@@ -95,7 +96,7 @@ void main() async {
 
     // 初始化核心服务
     try {
-      await ServiceInitializer.initialize(isar);
+      await ServiceInitializer.initialize(isar, onLog: _logStartup);
       _logStartup('ServiceInitializer completed');
     } catch (e, st) {
       _logStartup('ServiceInitializer.initialize failed: $e\n$st');
@@ -130,6 +131,21 @@ void main() async {
 
     _logStartup('Calling runApp...');
     runApp(const ProviderScope(child: PyroMusicApp()));
+
+    // 首帧显示后再初始化桌面服务（托盘、通知、SMTC），避免阻塞窗口启动
+    if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        try {
+          final desktopService = ServiceRegistry().getService<BaseService>('desktop_service');
+          if (desktopService != null) {
+            await desktopService.initialize().timeout(const Duration(seconds: 3));
+            _logStartup('DesktopService initialized (post-frame)');
+          }
+        } catch (e) {
+          _logStartup('DesktopService post-frame init failed: $e');
+        }
+      });
+    }
   }, (error, stack) {
     _logStartup('Uncaught zone error: $error\n$stack');
   });

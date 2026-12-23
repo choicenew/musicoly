@@ -61,22 +61,56 @@ class ServiceRegistry {
   /// [serviceType] 服务类型
   /// [platform] 平台标识
   T? getService<T extends BaseService>(String platform) {
-    // 检查服务是否已注册
+    // 1. 精确类型查找（已注册实例）
     if (_registeredServices.containsKey(T) &&
         _registeredServices[T]!.containsKey(platform)) {
       return _registeredServices[T]![platform] as T;
     }
 
-    // 检查是否有对应的工厂
-    if (!_serviceFactories.containsKey(T) ||
-        !_serviceFactories[T]!.containsKey(platform)) {
+    // 2. 子类型查找（已注册实例，解决 registerServiceFactory<Impl> + getService<Base>）
+    for (final entry in _registeredServices.entries) {
+      final svc = entry.value[platform];
+      if (svc is T) {
+        return svc;
+      }
+    }
+
+    // 3. 精确类型或子类型工厂查找
+    ServiceFactory? factory;
+    Type factoryType = T;
+    if (_serviceFactories.containsKey(T) &&
+        _serviceFactories[T]!.containsKey(platform)) {
+      factory = _serviceFactories[T]![platform];
+    } else {
+      for (final entry in _serviceFactories.entries) {
+        final candidate = entry.value[platform];
+        if (candidate != null) {
+          try {
+            final probe = candidate.create();
+            if (probe is T) {
+              if (!_getIt.isRegistered<T>(instanceName: platform)) {
+                _getIt.registerSingleton<T>(probe, instanceName: platform);
+              }
+              _registeredServices[entry.key] ??= {};
+              _registeredServices[entry.key]![platform] = probe;
+              _registeredServices[T] ??= {};
+              _registeredServices[T]![platform] = probe;
+              _serviceStatus[entry.key] ??= {};
+              _serviceStatus[entry.key]![platform] = ServiceStatus.available;
+              return probe;
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+    if (factory == null) {
       debugPrint('未找到服务工厂: $T - $platform');
       return null;
     }
 
     // 创建服务实例
     try {
-      final factory = _serviceFactories[T]![platform]!;
       final service = factory.create() as T;
 
       // 注册到GetIt
@@ -85,19 +119,19 @@ class ServiceRegistry {
       }
 
       // 存储服务实例
-      _registeredServices[T] ??= {};
-      _registeredServices[T]![platform] = service;
+      _registeredServices[factoryType] ??= {};
+      _registeredServices[factoryType]![platform] = service;
 
       // 更新服务状态
-      _serviceStatus[T] ??= {};
-      _serviceStatus[T]![platform] = ServiceStatus.available;
+      _serviceStatus[factoryType] ??= {};
+      _serviceStatus[factoryType]![platform] = ServiceStatus.available;
 
       debugPrint('已创建服务实例: $T - $platform');
       return service;
     } catch (e) {
       debugPrint('创建服务实例失败: $T - $platform - $e');
-      _serviceStatus[T] ??= {};
-      _serviceStatus[T]![platform] = ServiceStatus.error;
+      _serviceStatus[factoryType] ??= {};
+      _serviceStatus[factoryType]![platform] = ServiceStatus.error;
       return null;
     }
   }
@@ -114,11 +148,11 @@ class ServiceRegistry {
           final factory = _serviceFactories[type]![platform]!;
           final service = factory.create();
 
-          // 初始化服务
-          await service.initialize();
+          // 初始化服务（单项超时保护）
+          await service.initialize().timeout(const Duration(seconds: 2));
 
           // 检查服务是否可用
-          final isAvailable = await service.isAvailable();
+          final isAvailable = await service.isAvailable().timeout(const Duration(seconds: 2));
           if (!isAvailable) {
             debugPrint('服务不可用: $type - $platform');
             _serviceStatus[type] ??= {};

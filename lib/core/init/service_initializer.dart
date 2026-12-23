@@ -40,7 +40,16 @@ import 'package:tag_editor_connector/tag_editor_connector.dart';
 /// 系统服务初始化器
 class ServiceInitializer {
   /// 初始化所有核心服务
-  static Future<void> initialize(Isar isar) async {
+  static Future<void> initialize(
+    Isar isar, {
+    void Function(String)? onLog,
+  }) async {
+    void log(String msg) {
+      debugPrint(msg);
+      onLog?.call(msg);
+    }
+
+    log('ServiceInitializer: start');
     final registry = ServiceRegistry();
     final platformRegistry = PlatformRegistry();
 
@@ -152,12 +161,18 @@ class ServiceInitializer {
     );
 
     // 自动发现并注册（会调用 initialize 方法）
-    await registry.autoDiscoverAndRegister();
+    try {
+      log('ServiceInitializer: autoDiscoverAndRegister...');
+      await registry.autoDiscoverAndRegister().timeout(const Duration(seconds: 3));
+      log('ServiceInitializer: autoDiscoverAndRegister done');
+    } catch (e) {
+      log('ServiceInitializer: autoDiscoverAndRegister failed/timed out: $e');
+    }
 
     // 设置默认活跃平台
     platformRegistry.activePlatformId = 'native';
 
-    // 4.10 注册桌面集成服务
+    // 4.10 注册桌面集成服务（延迟到首帧渲染后再 initialize，避免阻塞窗口显示）
     registry.registerServiceFactory<DesktopService>(
       'desktop_service',
       () => DesktopService(),
@@ -187,41 +202,39 @@ class ServiceInitializer {
       () => LastfmScrobbler(),
     );
 
-    // 5. 启动基础服务
-    final playerService = registry.getService<BaseService>('player_service');
-    if (playerService != null) {
-      await playerService.initialize();
-    }
-
-    // 初始化桌面服务
-    final desktopService = registry.getService<BaseService>('desktop_service');
-    if (desktopService != null) {
-      await desktopService.initialize();
-    }
-
-    // 初始化统计服务
-    final statsService = registry.getService<BaseService>('play_stats_service');
-    if (statsService != null) {
-      await statsService.initialize();
-    }
-
-    // 初始化 Scrobbler 管理器
-    final scrobblerManager = registry.getService<BaseService>('scrobbler_manager');
-    if (scrobblerManager != null) {
-      await scrobblerManager.initialize();
+    // 5. 启动基础服务（单项超时保护，绝不阻塞 runApp）
+    for (final name in ['player_service', 'play_stats_service', 'scrobbler_manager']) {
+      try {
+        final svc = registry.getService<BaseService>(name);
+        if (svc != null) {
+          log('ServiceInitializer: initializing $name...');
+          await svc.initialize().timeout(const Duration(seconds: 3));
+          log('ServiceInitializer: $name done');
+        }
+      } catch (e) {
+        log('ServiceInitializer: $name failed/timed out: $e');
+      }
     }
 
     // 4.14 注册通用插件注册中心与调度分发引擎
-    final pluginRegistry = PluginRegistry();
-    final systemPlugin = DefaultSystemPlugin();
-    final subsonicPlugin = SubsonicPlugin();
+    try {
+      final pluginRegistry = PluginRegistry();
+      final systemPlugin = DefaultSystemPlugin();
+      final subsonicPlugin = SubsonicPlugin();
 
-    pluginRegistry.registerPlugin(systemPlugin);
-    pluginRegistry.registerPlugin(subsonicPlugin);
+      pluginRegistry.registerPlugin(systemPlugin);
+      pluginRegistry.registerPlugin(subsonicPlugin);
 
-    GetIt.instance.registerSingleton<PluginRegistry>(pluginRegistry);
-    GetIt.instance.registerSingleton<PluginDispatcher>(PluginDispatcher(registry: pluginRegistry));
+      if (!GetIt.instance.isRegistered<PluginRegistry>()) {
+        GetIt.instance.registerSingleton<PluginRegistry>(pluginRegistry);
+      }
+      if (!GetIt.instance.isRegistered<PluginDispatcher>()) {
+        GetIt.instance.registerSingleton<PluginDispatcher>(PluginDispatcher(registry: pluginRegistry));
+      }
+    } catch (e) {
+      log('ServiceInitializer: PluginRegistry init failed: $e');
+    }
 
-    debugPrint('核心服务初始化完成 (Pure Core)');
+    log('核心服务初始化完成 (Pure Core)');
   }
 }

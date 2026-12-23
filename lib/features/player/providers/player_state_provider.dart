@@ -43,7 +43,9 @@ class PlayerStateNotifier extends Notifier<PlayerState> {
   PlayerState build() {
     final registry = ServiceRegistry();
     _playerService =
-        registry.getService<PlayerService>('player_service') as PlayerServiceImpl;
+        registry.getService<PlayerServiceImpl>('player_service') ??
+            registry.getService<PlayerService>('player_service') as PlayerServiceImpl? ??
+            PlayerServiceImpl();
     _initialize();
 
     ref.listen(playbackStateProvider, (previous, next) {
