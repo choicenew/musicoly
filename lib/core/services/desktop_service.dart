@@ -137,7 +137,8 @@ class DesktopService extends BaseService with TrayListener, WindowListener {
     final mediaKeyControl = prefs.getBool('mediaKeyControl') ?? true;
 
     if (Platform.isWindows) {
-      _smtc = SMTCWindows(
+      try {
+        _smtc = SMTCWindows(
         config: SMTCConfig(
           playEnabled: mediaKeyControl,
           pauseEnabled: mediaKeyControl,
@@ -147,7 +148,11 @@ class DesktopService extends BaseService with TrayListener, WindowListener {
           fastForwardEnabled: false,
           rewindEnabled: false,
         ),
-      );
+        );
+      } catch (e) {
+        debugPrint('SMTCWindows init failed: $e');
+        return;
+      }
     }
     
     if (_smtc == null) return;
