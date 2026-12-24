@@ -1,5 +1,4 @@
 import 'package:pyro_music/features/plugin/plugin_source_contract.dart';
-import 'ad_section_plugin.dart';
 import 'default_local_plugin.dart';
 
 /// Sandbox & Host Runtime Manager for Dynamic External Plugins
@@ -11,9 +10,8 @@ class PluginRuntimeContainer {
   final Map<String, PluginSourceContract> _plugins = {};
 
   PluginRuntimeContainer._internal() {
-    // Register built-in default local plugin & ad plugin
+    // Register built-in default local plugin
     registerPlugin(DefaultLocalPlugin());
-    registerPlugin(AdSectionPlugin());
   }
 
   /// Register an external or built-in dynamic plugin

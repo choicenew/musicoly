@@ -48,18 +48,40 @@ class ThemeSwitcherUI extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final onSurface = cs.onSurface;
+    final onSurfaceMuted = cs.onSurfaceVariant;
+    final chipBg = isDark
+        ? cs.surfaceContainerHigh
+        : cs.surfaceContainerHighest.withValues(alpha: 0.7);
+    final cardBg = isDark
+        ? cs.surfaceContainerLow
+        : cs.surfaceContainerLowest;
+    final borderColor = cs.outlineVariant.withValues(alpha: isDark ? 0.4 : 0.7);
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: currentTokens.backgroundGradientColors,
-        ),
+        color: cardBg,
+        gradient: isDark
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: currentTokens.backgroundGradientColors,
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  cs.surfaceContainerLowest,
+                  cs.primaryContainer.withValues(alpha: 0.22),
+                ],
+              ),
         borderRadius: BorderRadius.circular(currentTokens.cardRadius),
-        border: Border.all(
-          color: currentTokens.primaryColor.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,14 +89,14 @@ class ThemeSwitcherUI extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.palette_outlined, color: currentTokens.primaryColor, size: 20),
+              Icon(Icons.palette_outlined, color: cs.primary, size: 20),
               const SizedBox(width: 8),
-              const Text(
-                'Theme & Mood',
+              Text(
+                '主题与氛围预设',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: onSurface,
                 ),
               ),
               const Spacer(),
@@ -82,16 +104,16 @@ class ThemeSwitcherUI extends StatelessWidget {
                 width: 12,
                 height: 12,
                 decoration: BoxDecoration(
-                  color: currentTokens.lyricAccentColor,
+                  color: cs.primary,
                   shape: BoxShape.circle,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Aesthetic Preset',
-            style: TextStyle(fontSize: 12, color: Colors.white70),
+          Text(
+            '界面风格',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: onSurfaceMuted),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -102,10 +124,15 @@ class ThemeSwitcherUI extends StatelessWidget {
               return ChoiceChip(
                 label: Text(_presetLabel(preset)),
                 selected: isSelected,
-                selectedColor: currentTokens.primaryColor.withValues(alpha: 0.35),
-                backgroundColor: currentTokens.surfaceColor,
+                selectedColor: cs.primaryContainer,
+                backgroundColor: chipBg,
+                checkmarkColor: cs.onPrimaryContainer,
+                side: BorderSide(
+                  color: isSelected ? cs.primary : borderColor,
+                ),
                 labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : Colors.white70,
+                  color: isSelected ? cs.onPrimaryContainer : onSurface,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                   fontSize: 12,
                 ),
                 onSelected: (_) {
@@ -116,9 +143,9 @@ class ThemeSwitcherUI extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Mood',
-            style: TextStyle(fontSize: 12, color: Colors.white70),
+          Text(
+            '氛围配色',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: onSurfaceMuted),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -129,10 +156,15 @@ class ThemeSwitcherUI extends StatelessWidget {
               return ChoiceChip(
                 label: Text(mood.label),
                 selected: isSelected,
-                selectedColor: currentTokens.secondaryColor.withValues(alpha: 0.35),
-                backgroundColor: currentTokens.surfaceColor,
+                selectedColor: cs.secondaryContainer,
+                backgroundColor: chipBg,
+                checkmarkColor: cs.onSecondaryContainer,
+                side: BorderSide(
+                  color: isSelected ? cs.secondary : borderColor,
+                ),
                 labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : Colors.white70,
+                  color: isSelected ? cs.onSecondaryContainer : onSurface,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
                   fontSize: 12,
                 ),
                 onSelected: (_) {
@@ -143,13 +175,14 @@ class ThemeSwitcherUI extends StatelessWidget {
             }).toList(),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Seed Color',
-            style: TextStyle(fontSize: 12, color: Colors.white70),
+          Text(
+            '主题强调色',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: onSurfaceMuted),
           ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 10,
+            runSpacing: 8,
             children: _defaultSwatches.map((color) {
               final isSelected =
                   currentTokens.primaryColor.toARGB32() == color.toARGB32();
@@ -158,16 +191,26 @@ class ThemeSwitcherUI extends StatelessWidget {
                   debugPrint('[ThemeSwitcherUI] Seed color selected: $color');
                   onSeedColorSelected?.call(color);
                 },
-                child: Container(
-                  width: 28,
-                  height: 28,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: isSelected ? Colors.white : Colors.transparent,
-                      width: 2,
+                      color: isSelected ? onSurface : Colors.transparent,
+                      width: 2.5,
                     ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.45),
+                              blurRadius: 8,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               );

@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Represents a Hetu (`.ht`) music source plugin in the Plugin Manager UI.
+/// Supported plugin runtime ecosystems.
+enum PluginRuntimeType {
+  pyroJs('JS', 'Pyro JS 标准'),
+  lxMusic('LX', 'LX Music (.js)'),
+  musicFree('MF', 'MusicFree (.js)'),
+  spotube('Spotube', 'Spotube JS'),
+  legacyHetu('Legacy .ht', '河图兼容 (.ht)');
+
+  final String badge;
+  final String label;
+  const PluginRuntimeType(this.badge, this.label);
+}
+
+/// Represents a music source / lyrics / metadata plugin in the Plugin Center.
 class PluginEntry {
   final String id;
   final String name;
@@ -8,6 +21,8 @@ class PluginEntry {
   final String? author;
   final String? description;
   final String? sourceUrl;
+  final String category;
+  final PluginRuntimeType runtime;
   final List<String> capabilities;
   final bool enabled;
   final String? errorMessage;
@@ -19,6 +34,8 @@ class PluginEntry {
     this.author,
     this.description,
     this.sourceUrl,
+    this.category = '音源',
+    this.runtime = PluginRuntimeType.pyroJs,
     this.capabilities = const [],
     this.enabled = true,
     this.errorMessage,
@@ -31,6 +48,8 @@ class PluginEntry {
     String? author,
     String? description,
     String? sourceUrl,
+    String? category,
+    PluginRuntimeType? runtime,
     List<String>? capabilities,
     bool? enabled,
     String? errorMessage,
@@ -42,6 +61,8 @@ class PluginEntry {
       author: author ?? this.author,
       description: description ?? this.description,
       sourceUrl: sourceUrl ?? this.sourceUrl,
+      category: category ?? this.category,
+      runtime: runtime ?? this.runtime,
       capabilities: capabilities ?? this.capabilities,
       enabled: enabled ?? this.enabled,
       errorMessage: errorMessage ?? this.errorMessage,
@@ -49,7 +70,82 @@ class PluginEntry {
   }
 }
 
-/// MusicFree / LX-style Plugin Manager UI for managing `.ht` (Hetu) plugins.
+/// Curated open-source JS plugin store catalog (safe & legal defaults).
+const List<PluginEntry> _kDefaultStoreCatalog = [
+  PluginEntry(
+    id: 'store_lrclib_lyrics',
+    name: 'LRCLIB 在线歌词',
+    version: '1.2.0',
+    author: 'Musicoly Community',
+    category: '歌词',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '开源免 Key 同步歌词源，支持 LRC / 逐字歌词自动匹配与缓存。',
+    capabilities: ['同步歌词', '自动匹配', '免 Key'],
+  ),
+  PluginEntry(
+    id: 'store_radio_browser',
+    name: 'Radio Browser 全球电台',
+    version: '1.1.0',
+    author: 'Musicoly Community',
+    category: '电台播客',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '接入开源 Radio Browser API，浏览全球数万个免费网络广播电台。',
+    capabilities: ['电台搜索', '流派浏览', '免 Key'],
+  ),
+  PluginEntry(
+    id: 'store_itunes_podcast',
+    name: 'Podcast RSS 播客',
+    version: '1.0.3',
+    author: 'Musicoly Community',
+    category: '电台播客',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '基于标准 RSS / iTunes Search API 的公开播客订阅与剧集播放插件。',
+    capabilities: ['播客搜索', 'RSS 订阅', '断点续播'],
+  ),
+  PluginEntry(
+    id: 'store_musicbrainz_meta',
+    name: 'MusicBrainz 元信息补全',
+    version: '1.0.1',
+    author: 'Musicoly Community',
+    category: '元信息',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '自动刮削专辑封面、艺术家、发行年份与标准 MBID 标签信息。',
+    capabilities: ['封面补全', '标签刮削', '开源数据库'],
+  ),
+  PluginEntry(
+    id: 'store_lx_music_adapter',
+    name: 'LX Music (洛雪) JS 适配器',
+    version: '2.0.0',
+    author: 'pyro_lx_music_driver',
+    category: '音源',
+    runtime: PluginRuntimeType.lxMusic,
+    description: '启用 QuickJS 沙盒加载社区标准的 LX Music `.js` 自定义音源脚本。',
+    capabilities: ['QuickJS 沙盒', '.js 导入', '音源解析'],
+  ),
+  PluginEntry(
+    id: 'store_musicfree_adapter',
+    name: 'MusicFree JS 适配器',
+    version: '2.0.0',
+    author: 'pyro_music_free_driver',
+    category: '音源',
+    runtime: PluginRuntimeType.musicFree,
+    description: '直接兼容 MusicFree 社区 `.js` 插件规范（搜索 / 歌单 / 歌词 / 播放）。',
+    capabilities: ['QuickJS 沙盒', '.js 导入', '歌单搜索'],
+  ),
+  PluginEntry(
+    id: 'store_spotube_adapter',
+    name: 'Spotube JS 插件适配器',
+    version: '1.5.0',
+    author: 'pyro_spotube_driver',
+    category: '音源',
+    runtime: PluginRuntimeType.spotube,
+    description: '支持运行 Spotube JS 插件包，扩展元数据与第三方音频源生态。',
+    capabilities: ['QuickJS 沙盒', 'manifest.json', '元数据'],
+  ),
+];
+
+/// Modern JS Plugin Center & Store supporting Pyro JS, LX Music, MusicFree,
+/// Spotube JS, and legacy Hetu (`.ht`) compatibility.
 class PluginManagerPage extends StatefulWidget {
   final List<PluginEntry>? initialPlugins;
   final Future<PluginEntry?> Function()? onImportFromFile;
@@ -75,11 +171,37 @@ class PluginManagerPage extends StatefulWidget {
 class _PluginManagerPageState extends State<PluginManagerPage> {
   late List<PluginEntry> _plugins;
   bool _isImporting = false;
+  String _searchQuery = '';
+  String _selectedCategory = '全部';
+
+  static const List<String> _categories = ['全部', '音源', '歌词', '电台播客', '元信息'];
 
   @override
   void initState() {
     super.initState();
     _plugins = List<PluginEntry>.from(widget.initialPlugins ?? const []);
+  }
+
+  PluginRuntimeType _detectRuntime(String source) {
+    final lower = source.toLowerCase();
+    if (lower.endsWith('.ht')) return PluginRuntimeType.legacyHetu;
+    if (lower.contains('lx')) return PluginRuntimeType.lxMusic;
+    if (lower.contains('musicfree') || lower.contains('music_free')) {
+      return PluginRuntimeType.musicFree;
+    }
+    if (lower.contains('spotube')) return PluginRuntimeType.spotube;
+    return PluginRuntimeType.pyroJs;
+  }
+
+  void _upsertPlugin(PluginEntry entry) {
+    setState(() {
+      final idx = _plugins.indexWhere((p) => p.id == entry.id);
+      if (idx >= 0) {
+        _plugins[idx] = entry;
+      } else {
+        _plugins.insert(0, entry);
+      }
+    });
   }
 
   Future<void> _handleImportFromFile() async {
@@ -94,31 +216,37 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
         }
       } catch (e) {
         debugPrint('[PluginManagerPage] Import from file failed: $e');
-        if (mounted) {
-          _showSnackBar('导入失败: $e', isError: true);
-        }
+        if (mounted) _showSnackBar('导入失败: $e', isError: true);
       } finally {
-        if (mounted) {
-          setState(() => _isImporting = false);
-        }
+        if (mounted) setState(() => _isImporting = false);
       }
       return;
     }
 
-    // Fallback dialog when no file-picker callback is wired.
     final pathController = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('从本地文件导入 .ht 插件'),
-        content: TextField(
-          controller: pathController,
-          decoration: const InputDecoration(
-            labelText: '.ht 文件路径',
-            hintText: '/path/to/plugin.ht',
-            border: OutlineInputBorder(),
-          ),
-          autofocus: true,
+        title: const Text('导入本地 JS / 插件文件'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: pathController,
+              decoration: const InputDecoration(
+                labelText: '插件文件路径 (.js / manifest.json)',
+                hintText: '/path/to/source.js',
+                border: OutlineInputBorder(),
+              ),
+              autofocus: true,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '主推标准 QuickJS 插件（Pyro JS / LX Music / MusicFree / Spotube）。亦兼容旧版河图 .ht 脚本。',
+              style: Theme.of(ctx).textTheme.bodySmall,
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -136,19 +264,23 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
     final path = pathController.text.trim();
     pathController.dispose();
     if (confirmed == true && path.isNotEmpty) {
-      final fileName = path.split('/').last.replaceAll('.ht', '');
+      final runtime = _detectRuntime(path);
+      final raw = path.split(RegExp(r'[/\\]')).last;
+      final cleanName = raw
+          .replaceAll(RegExp(r'\.(js|json|ht)$', caseSensitive: false), '');
       final entry = PluginEntry(
         id: 'local_${DateTime.now().millisecondsSinceEpoch}',
-        name: fileName.isEmpty ? '未命名插件' : fileName,
+        name: cleanName.isEmpty ? '未命名插件' : cleanName,
         version: '1.0.0',
+        runtime: runtime,
         description: '本地导入: $path',
-        capabilities: const ['搜索', '播放'],
+        capabilities: runtime == PluginRuntimeType.legacyHetu
+            ? const ['Legacy 兼容']
+            : const ['QuickJS 沙盒', '搜索', '解析'],
       );
       _upsertPlugin(entry);
-      debugPrint('[PluginManagerPage] Imported local plugin: $path');
-      if (mounted) {
-        _showSnackBar('已导入插件: ${entry.name}');
-      }
+      debugPrint('[PluginManagerPage] Imported local plugin: $path (${runtime.name})');
+      if (mounted) _showSnackBar('已导入插件: ${entry.name}');
     }
   }
 
@@ -161,7 +293,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('从 URL 导入 .ht 插件'),
+          title: const Text('从 URL 导入 JS 插件'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,8 +301,8 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
               TextField(
                 controller: urlController,
                 decoration: InputDecoration(
-                  labelText: '插件脚本 URL',
-                  hintText: 'https://example.com/plugin.ht',
+                  labelText: '插件脚本或 manifest.json URL',
+                  hintText: 'https://example.com/plugin.js',
                   border: const OutlineInputBorder(),
                   errorText: errorText,
                 ),
@@ -179,7 +311,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '支持导入兼容荷图 (Hetu) 引擎的 .ht 音源脚本',
+                '支持 Pyro JS、LX Music、MusicFree、Spotube JS（兼容旧版河图 .ht）。',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
             ],
@@ -218,16 +350,21 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
         imported = await widget.onImportFromUrl!(result);
       } else {
         final uri = Uri.parse(result);
+        final runtime = _detectRuntime(result);
         final rawName = uri.pathSegments.isNotEmpty
-            ? uri.pathSegments.last.replaceAll('.ht', '')
+            ? uri.pathSegments.last
+                .replaceAll(RegExp(r'\.(js|json|ht)$', caseSensitive: false), '')
             : uri.host;
         imported = PluginEntry(
           id: 'url_${DateTime.now().millisecondsSinceEpoch}',
           name: rawName.isEmpty ? uri.host : rawName,
           version: '1.0.0',
           sourceUrl: result,
+          runtime: runtime,
           description: '在线导入: $result',
-          capabilities: const ['搜索', '播放'],
+          capabilities: runtime == PluginRuntimeType.legacyHetu
+              ? const ['Legacy 兼容']
+              : const ['QuickJS 沙盒', '搜索', '解析'],
         );
       }
 
@@ -238,188 +375,44 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
       }
     } catch (e) {
       debugPrint('[PluginManagerPage] Import from URL failed: $e');
-      if (mounted) {
-        _showSnackBar('在线导入失败: $e', isError: true);
-      }
+      if (mounted) _showSnackBar('在线导入失败: $e', isError: true);
     } finally {
-      if (mounted) {
-        setState(() => _isImporting = false);
-      }
+      if (mounted) setState(() => _isImporting = false);
     }
   }
 
-  void _upsertPlugin(PluginEntry entry) {
-    setState(() {
-      final index = _plugins.indexWhere((p) => p.id == entry.id);
-      if (index >= 0) {
-        _plugins[index] = entry;
-      } else {
-        _plugins.add(entry);
-      }
-    });
-  }
-
-  Future<void> _togglePlugin(PluginEntry plugin, bool enabled) async {
-    final index = _plugins.indexWhere((p) => p.id == plugin.id);
-    if (index < 0) return;
-
-    setState(() {
-      _plugins[index] = plugin.copyWith(enabled: enabled);
-    });
-
+  Future<void> _handleTogglePlugin(PluginEntry plugin, bool enabled) async {
     try {
-      await widget.onTogglePlugin?.call(plugin.id, enabled);
-      debugPrint(
-        '[PluginManagerPage] Plugin ${plugin.id} enabled=$enabled',
-      );
-    } catch (e) {
-      debugPrint('[PluginManagerPage] Toggle plugin failed: $e');
-      if (mounted) {
-        setState(() {
-          _plugins[index] = plugin.copyWith(enabled: !enabled);
-        });
-        _showSnackBar('切换状态失败: $e', isError: true);
+      if (widget.onTogglePlugin != null) {
+        await widget.onTogglePlugin!(plugin.id, enabled);
       }
+      setState(() {
+        final idx = _plugins.indexWhere((p) => p.id == plugin.id);
+        if (idx >= 0) _plugins[idx] = _plugins[idx].copyWith(enabled: enabled);
+      });
+    } catch (e) {
+      debugPrint('[PluginManagerPage] Toggle failed: $e');
+      if (mounted) _showSnackBar('操作失败: $e', isError: true);
     }
   }
 
-  Future<void> _removePlugin(PluginEntry plugin) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('删除插件'),
-        content: Text('确定要移除插件「${plugin.name}」吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('删除'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-
+  Future<void> _handleRemovePlugin(PluginEntry plugin) async {
     try {
-      await widget.onRemovePlugin?.call(plugin.id);
-      if (mounted) {
-        setState(() {
-          _plugins.removeWhere((p) => p.id == plugin.id);
-        });
-        debugPrint('[PluginManagerPage] Removed plugin ${plugin.id}');
-        _showSnackBar('已移除插件: ${plugin.name}');
+      if (widget.onRemovePlugin != null) {
+        await widget.onRemovePlugin!(plugin.id);
       }
+      setState(() => _plugins.removeWhere((p) => p.id == plugin.id));
+      if (mounted) _showSnackBar('已移除插件: ${plugin.name}');
     } catch (e) {
-      debugPrint('[PluginManagerPage] Remove plugin failed: $e');
-      if (mounted) {
-        _showSnackBar('删除失败: $e', isError: true);
-      }
+      debugPrint('[PluginManagerPage] Remove failed: $e');
+      if (mounted) _showSnackBar('移除失败: $e', isError: true);
     }
   }
 
-  Future<void> _updatePlugin(PluginEntry plugin) async {
-    try {
-      await widget.onUpdatePlugin?.call(plugin.id);
-      debugPrint('[PluginManagerPage] Updated plugin ${plugin.id}');
-      if (mounted) {
-        _showSnackBar('已检查更新: ${plugin.name}');
-      }
-    } catch (e) {
-      debugPrint('[PluginManagerPage] Update plugin failed: $e');
-      if (mounted) {
-        _showSnackBar('更新失败: $e', isError: true);
-      }
-    }
-  }
-
-  void _showPluginDetails(PluginEntry plugin) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    plugin.name,
-                    style: Theme.of(ctx).textTheme.titleLarge,
-                  ),
-                ),
-                if (plugin.version != null)
-                  Chip(
-                    label: Text(
-                      plugin.version!.startsWith('v')
-                          ? plugin.version!
-                          : 'v${plugin.version}',
-                    ),
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
-            if (plugin.author != null && plugin.author!.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                '作者: ${plugin.author}',
-                style: Theme.of(ctx).textTheme.bodySmall,
-              ),
-            ],
-            if (plugin.description != null &&
-                plugin.description!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(plugin.description!),
-            ],
-            if (plugin.capabilities.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: plugin.capabilities
-                    .map(
-                      (cap) => Chip(
-                        label: Text(cap),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-            if (plugin.sourceUrl != null && plugin.sourceUrl!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                '来源: ${plugin.sourceUrl}',
-                style: Theme.of(ctx).textTheme.bodySmall,
-              ),
-            ],
-            if (plugin.errorMessage != null &&
-                plugin.errorMessage!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Theme.of(ctx).colorScheme.errorContainer,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  plugin.errorMessage!,
-                  style: TextStyle(
-                    color: Theme.of(ctx).colorScheme.onErrorContainer,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
+  void _installFromStore(PluginEntry item) {
+    _upsertPlugin(item.copyWith(enabled: true));
+    debugPrint('[PluginManagerPage] Installed from store: ${item.id}');
+    _showSnackBar('已添加插件: ${item.name}');
   }
 
   void _showSnackBar(String message, {bool isError = false}) {
@@ -433,69 +426,73 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('动态插件中心 (Plugin Manager)'),
-        actions: [
-          IconButton(
-            tooltip: '从 URL 导入',
-            onPressed: _isImporting ? null : _handleImportFromUrl,
-            icon: const Icon(Icons.link),
+    final cs = Theme.of(context).colorScheme;
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('JS 插件中心'),
+          bottom: TabBar(
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.storefront_outlined, size: 18),
+                text: '插件商店 (${_kDefaultStoreCatalog.length})',
+              ),
+              Tab(
+                icon: const Icon(Icons.extension_outlined, size: 18),
+                text: '已安装 (${_plugins.length})',
+              ),
+            ],
           ),
-          IconButton(
-            tooltip: '导入 .ht 插件文件',
-            onPressed: _isImporting ? null : _handleImportFromFile,
-            icon: const Icon(Icons.file_upload_outlined),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (_isImporting) const LinearProgressIndicator(minHeight: 2),
-          Expanded(
-            child: _plugins.isEmpty ? _buildEmptyState() : _buildPluginList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          actions: [
+            IconButton(
+              tooltip: '从 URL 导入 .js / manifest.json',
+              onPressed: _isImporting ? null : _handleImportFromUrl,
+              icon: const Icon(Icons.link),
+            ),
+            IconButton(
+              tooltip: '导入本地 .js / manifest.json 插件',
+              onPressed: _isImporting ? null : _handleImportFromFile,
+              icon: const Icon(Icons.file_upload_outlined),
+            ),
+          ],
+        ),
+        body: Column(
           children: [
-            const Icon(Icons.extension_outlined, size: 64, color: Colors.grey),
-            const SizedBox(height: 16),
-            Text(
-              '暂无已安装的 .ht 插件',
-              style: Theme.of(context).textTheme.titleMedium,
+            if (_isImporting) const LinearProgressIndicator(minHeight: 2),
+            // Engine status banner
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: cs.primaryContainer.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: cs.primary.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.bolt_rounded, color: cs.primary, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'QuickJS 插件引擎就绪 · 支持 Pyro JS、LX Music、MusicFree、Spotube JS（兼容旧版河图 .ht）',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: cs.onSurface,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              '支持从本地 .ht 文件或在线 URL 导入荷图 (Hetu) 音乐源插件',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 20),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: [
-                FilledButton.icon(
-                  onPressed: _isImporting ? null : _handleImportFromFile,
-                  icon: const Icon(Icons.file_upload_outlined),
-                  label: const Text('导入 .ht 插件文件'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _isImporting ? null : _handleImportFromUrl,
-                  icon: const Icon(Icons.link),
-                  label: const Text('从 URL 导入'),
-                ),
-              ],
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _buildStoreTab(context),
+                  _buildInstalledTab(context),
+                ],
+              ),
             ),
           ],
         ),
@@ -503,106 +500,281 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
     );
   }
 
-  Widget _buildPluginList() {
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      itemCount: _plugins.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final plugin = _plugins[index];
-        final hasError =
-            plugin.errorMessage != null && plugin.errorMessage!.isNotEmpty;
-        final metaParts = <String>[
-          if (plugin.version != null && plugin.version!.isNotEmpty)
-            plugin.version!.startsWith('v')
-                ? plugin.version!
-                : 'v${plugin.version}',
-          if (plugin.author != null && plugin.author!.isNotEmpty)
-            plugin.author!,
-        ];
-        final subtitleText = hasError
-            ? plugin.errorMessage!
-            : (plugin.description?.isNotEmpty == true
-                ? plugin.description!
-                : plugin.capabilities.join(' · '));
+  Widget _buildStoreTab(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final filtered = _kDefaultStoreCatalog.where((p) {
+      final matchesCat =
+          _selectedCategory == '全部' || p.category == _selectedCategory;
+      final q = _searchQuery.trim().toLowerCase();
+      final matchesQuery = q.isEmpty ||
+          p.name.toLowerCase().contains(q) ||
+          (p.description?.toLowerCase().contains(q) ?? false) ||
+          p.runtime.label.toLowerCase().contains(q);
+      return matchesCat && matchesQuery;
+    }).toList();
 
-        return Card(
-          margin: EdgeInsets.zero,
-          child: ListTile(
-            onTap: () => _showPluginDetails(plugin),
-            leading: CircleAvatar(
-              backgroundColor: hasError
-                  ? Theme.of(context).colorScheme.errorContainer
-                  : Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: hasError
-                  ? Icon(
-                      Icons.warning_amber_rounded,
-                      color: Theme.of(context).colorScheme.error,
-                    )
-                  : Text('${index + 1}'),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: '搜索 JS 插件（歌词 / 电台 / 播客 / LX / MusicFree）',
+              prefixIcon: const Icon(Icons.search, size: 20),
+              isDense: true,
+              filled: true,
+              fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.5),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
             ),
-            title: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    plugin.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+            onChanged: (v) => setState(() => _searchQuery = v),
+          ),
+        ),
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            itemCount: _categories.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, idx) {
+              final cat = _categories[idx];
+              final selected = cat == _selectedCategory;
+              return ChoiceChip(
+                label: Text(cat),
+                selected: selected,
+                onSelected: (_) => setState(() => _selectedCategory = cat),
+              );
+            },
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            itemCount: filtered.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, idx) {
+              final item = filtered[idx];
+              final installed = _plugins.any((p) => p.id == item.id);
+              return _buildPluginCard(
+                context,
+                item,
+                trailing: installed
+                    ? OutlinedButton.icon(
+                        onPressed: () => _handleRemovePlugin(item),
+                        icon: const Icon(Icons.check, size: 16),
+                        label: const Text('已安装'),
+                      )
+                    : FilledButton.icon(
+                        onPressed: () => _installFromStore(item),
+                        icon: const Icon(Icons.download_rounded, size: 16),
+                        label: const Text('安装'),
+                      ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInstalledTab(BuildContext context) {
+    if (_plugins.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.javascript_rounded,
+                size: 72,
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.7),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '暂未安装任何插件',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '前往「插件商店」一键添加，或导入本地 / 在线 .js 插件',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _isImporting ? null : _handleImportFromFile,
+                    icon: const Icon(Icons.file_upload_outlined),
+                    label: const Text('导入 .js / manifest.json'),
                   ),
-                ),
-                if (metaParts.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    metaParts.join(' · '),
-                    style: Theme.of(context).textTheme.bodySmall,
+                  OutlinedButton.icon(
+                    onPressed: _isImporting ? null : _handleImportFromUrl,
+                    icon: const Icon(Icons.link),
+                    label: const Text('从 URL 导入'),
                   ),
                 ],
-              ],
-            ),
-            subtitle: subtitleText.isNotEmpty
-                ? Text(
-                    subtitleText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: hasError
-                        ? TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          )
-                        : null,
-                  )
-                : null,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Switch(
-                  value: plugin.enabled,
-                  onChanged: (value) => _togglePlugin(plugin, value),
-                ),
-                PopupMenuButton<String>(
-                  onSelected: (action) {
-                    switch (action) {
-                      case 'details':
-                        _showPluginDetails(plugin);
-                        break;
-                      case 'update':
-                        _updatePlugin(plugin);
-                        break;
-                      case 'remove':
-                        _removePlugin(plugin);
-                        break;
-                    }
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'details', child: Text('插件详情')),
-                    PopupMenuItem(value: 'update', child: Text('检查更新')),
-                    PopupMenuItem(value: 'remove', child: Text('移除插件')),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: _plugins.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final plugin = _plugins[index];
+        return _buildPluginCard(
+          context,
+          plugin,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Switch(
+                value: plugin.enabled,
+                onChanged: (v) => _handleTogglePlugin(plugin, v),
+              ),
+              IconButton(
+                tooltip: '移除插件',
+                icon: const Icon(Icons.delete_outline, size: 20),
+                onPressed: () => _handleRemovePlugin(plugin),
+              ),
+            ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPluginCard(
+    BuildContext context,
+    PluginEntry plugin, {
+    required Widget trailing,
+  }) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final badgeColor = switch (plugin.runtime) {
+      PluginRuntimeType.pyroJs => cs.primary,
+      PluginRuntimeType.lxMusic => const Color(0xFF10B981),
+      PluginRuntimeType.musicFree => const Color(0xFF8B5CF6),
+      PluginRuntimeType.spotube => const Color(0xFF0EA5E9),
+      PluginRuntimeType.legacyHetu => Colors.orange,
+    };
+
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                plugin.runtime.badge,
+                style: TextStyle(
+                  color: badgeColor,
+                  fontWeight: FontWeight.w800,
+                  fontSize: plugin.runtime == PluginRuntimeType.legacyHetu ? 9 : 11,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          plugin.name,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (plugin.version != null) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          'v${plugin.version}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (plugin.description != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      plugin.description!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: cs.onSurfaceVariant,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (plugin.capabilities.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: plugin.capabilities.map((cap) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerHighest.withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            cap,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              fontSize: 10,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            trailing,
+          ],
+        ),
+      ),
     );
   }
 }

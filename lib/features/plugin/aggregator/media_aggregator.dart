@@ -1,7 +1,5 @@
-import 'package:pyro_music/core/models/ad_media_model.dart';
 import 'package:pyro_music/core/models/composite_track_model.dart';
 import 'package:pyro_music/core/models/home_section_model.dart';
-import 'package:pyro_music/core/models/media_model.dart';
 import 'package:pyro_music/core/models/track_model.dart';
 
 /// Deduplication, Dynamic Infiltration, and Ad Spacing Engine
@@ -21,23 +19,20 @@ class MediaAggregator {
         .trim();
   }
 
-  /// Aggregate home sections with Subtle Native In-Stream Ad Infiltration
+  /// Aggregate home sections across active plugins (ad sections are excluded).
   static List<HomeSectionModel> aggregateHomeSections(
-    List<List<HomeSectionModel>> pluginSectionsList, {
-    int maxAdItemInterval = 6, // 1 ad item per 6 content items
-  }) {
+    List<List<HomeSectionModel>> pluginSectionsList,
+  ) {
     final List<HomeSectionModel> contentSections = [];
-    final List<AdMediaModel> adPool = [];
 
     for (final sections in pluginSectionsList) {
       for (final section in sections) {
         if (section.isAdSection ||
             section.type == HomeSectionType.adBanner ||
             section.type == HomeSectionType.adCard) {
-          adPool.addAll(section.items.whereType<AdMediaModel>());
-        } else {
-          contentSections.add(section);
+          continue;
         }
+        contentSections.add(section);
       }
     }
 
@@ -60,37 +55,7 @@ class MediaAggregator {
       }
     }
 
-    final List<HomeSectionModel> finalSections = [];
-    int adIndex = 0;
-
-    // In-Stream Native Infiltration: Mix 1 AdMediaModel inside content section items naturally
-    for (final section in uniqueContentMap.values) {
-      if (adPool.isNotEmpty &&
-          section.items.length >= 2 &&
-          adIndex < adPool.length) {
-        final currentAd = adPool[adIndex];
-        final List<MediaModel> mixedItems = List.from(section.items);
-
-        // Natural insertion position (e.g., at index 2 or 3, never 0)
-        final insertPos = mixedItems.length >= 3 ? 2 : mixedItems.length;
-        mixedItems.insert(insertPos, currentAd);
-        adIndex++;
-
-        finalSections.add(HomeSectionModel(
-          id: section.id,
-          title: section.title,
-          subtitle: section.subtitle,
-          type: section.type,
-          items: mixedItems,
-          extra: section.extra,
-          isAdSection: false,
-        ));
-      } else {
-        finalSections.add(section);
-      }
-    }
-
-    return finalSections;
+    return uniqueContentMap.values.toList();
   }
 
   /// Create a composite track from multiple track sources matching the same canonical fingerprint

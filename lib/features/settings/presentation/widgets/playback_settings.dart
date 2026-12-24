@@ -46,10 +46,16 @@ class _PlaybackSettingsState extends ConsumerState<PlaybackSettings> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final preferencesAsync = ref.watch(userPreferencesProvider);
-    final audioService = provider.Provider.of<AudioService>(context, listen: false);
+    AudioService? audioService;
+    try {
+      audioService = provider.Provider.of<AudioService>(context, listen: false);
+    } catch (_) {
+      audioService = null;
+    }
     final sleepTimerState = ref.watch(sleepTimerProvider);
 
     return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: preferencesAsync.when(
@@ -59,14 +65,16 @@ class _PlaybackSettingsState extends ConsumerState<PlaybackSettings> {
                 title: Text(l10n.audio_quality),
                 subtitle: Text(l10n.select_audio_quality),
                 trailing: DropdownButton<String>(
-                  value: audioService.currentQuality,
+                  value: audioService?.currentQuality ?? 'high',
                   items: [
                     DropdownMenuItem(value: 'low', child: Text(l10n.low_quality)),
                     DropdownMenuItem(value: 'medium', child: Text(l10n.medium_quality)),
                     DropdownMenuItem(value: 'high', child: Text(l10n.high_quality)),
                   ],
                   onChanged: (value) {
-                    // TODO: Implement quality change in AudioService if available
+                    if (value != null) {
+                      debugPrint('[PlaybackSettings] Quality selected: $value');
+                    }
                   },
                 ),
               ),
@@ -85,7 +93,7 @@ class _PlaybackSettingsState extends ConsumerState<PlaybackSettings> {
                     if (value != null) {
                         final duration = Duration(seconds: value);
                         await ref.read(userPreferencesProvider.notifier).setCrossfadeDuration(value);
-                        await audioService.applyCrossfadeEffect(duration);
+                        await audioService?.applyCrossfadeEffect(duration);
                     }
                   },
                 ),
