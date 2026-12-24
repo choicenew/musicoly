@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:pyro_js_plugin_core/pyro_js_plugin_core.dart';
 
+import 'signer_js_module.dart';
+
 /// Supported JS plugin runtimes hosted on top of `flutter_js` (`pyro_js_plugin_core`).
 enum JsPluginEcosystem {
   pyroJs,
@@ -186,12 +188,33 @@ class _UnifiedMusicEcosystemModule extends JsBridgeModule {
 /// Manages real QuickJS (`flutter_js`) sandboxes for Musicoly's JS plugin ecosystem:
 /// Spotube JS, LX Music (洛雪) `.js`, MusicFree `.js`, Pyro JS, Scrobbler & Scraper plugins.
 class JsPluginEngineService {
-  JsPluginEngineService({JsRuntimeFactory? runtimeFactory})
-      : _runtimeFactory = runtimeFactory;
+  JsPluginEngineService({
+    JsRuntimeFactory? runtimeFactory,
+    String? signerEndpoint,
+    String? signerToken,
+    SignerHttpHandler? signerHttpHandler,
+  })  : _runtimeFactory = runtimeFactory,
+        _signerEndpoint = signerEndpoint,
+        _signerToken = signerToken,
+        _signerHttpHandler = signerHttpHandler;
 
   final JsRuntimeFactory? _runtimeFactory;
+  String? _signerEndpoint;
+  String? _signerToken;
+  final SignerHttpHandler? _signerHttpHandler;
   final Map<String, JsRuntimeCore> _runtimes = {};
+  final Map<String, SignerJsModule> _signers = {};
   final Map<String, LoadedJsPlugin> _plugins = {};
+
+  /// Updates the optional user-provided external signer endpoint for loaded
+  /// and future QuickJS plugin sandboxes (never bundled in main app).
+  void configureExternalSigner({String? endpoint, String? token}) {
+    _signerEndpoint = endpoint;
+    _signerToken = token;
+    for (final s in _signers.values) {
+      s.configure(endpoint: endpoint, token: token);
+    }
+  }
 
   /// All currently loaded JS plugins.
   List<LoadedJsPlugin> get plugins => _plugins.values.toList(growable: false);
@@ -225,14 +248,21 @@ class JsPluginEngineService {
     await unloadPlugin(id);
 
     final ecosystem = ecosystemOverride ?? detectEcosystem(script, fileNameOrUrl: sourceUrl ?? fallbackName);
+    final signerModule = SignerJsModule(
+      endpoint: _signerEndpoint,
+      token: _signerToken,
+      httpHandler: _signerHttpHandler,
+    );
     final core = JsRuntimeCore(runtimeFactory: _runtimeFactory);
     core.registerModule(ConsoleJsModule());
     core.registerModule(NetworkJsModule(requestHandler: _performHttpRequest));
     core.registerModule(CryptoJsModule());
     core.registerModule(StorageJsModule());
     core.registerModule(HtmlParserJsModule());
+    core.registerModule(signerModule);
     core.registerModule(_UnifiedMusicEcosystemModule());
     await core.init();
+    _signers[id] = signerModule;
 
     final evalRes = core.evaluate(script);
     if (evalRes.isError) {
@@ -389,6 +419,7 @@ class JsPluginEngineService {
 
   Future<void> unloadPlugin(String pluginId) async {
     _plugins.remove(pluginId);
+    _signers.remove(pluginId);
     final core = _runtimes.remove(pluginId);
     if (core != null) {
       await core.dispose();
