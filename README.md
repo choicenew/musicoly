@@ -1,23 +1,179 @@
+<div align="center">
+
+<img src="assets/pyro_music-logo.png" alt="Musicoly Logo" width="112" height="112" />
+
 # Musicoly
 
-A cross-platform, high-aesthetic local & self-hosted Hi-Fi music player built with **Flutter**, following strict **Protocol-Hub-Driver** modular architecture.
+**跨平台、高美学、全插件化的下一代 Hi-Fi 本地与自托管音乐播放器**
 
-## Key Features
+*A cross-platform, high-aesthetic, plugin-driven Hi-Fi local & self-hosted music player built with Flutter and QuickJS (`flutter_js`).*
 
-- **Pure Local & Self-Hosted Core**: Zero built-in third-party streaming sources out of the box. Supports concurrent local audio scanning (`flac`, `mp3`, `m4a`, `wav`, `ogg`, `opus`, `alac`, `ape`, `dsf`), local cover fallback (`cover.jpg`, `Folder.jpg`), ID3 tag editing, and WebDAV streaming.
-- **High-Aesthetic UI**:
-  - `AdaptivePlayerShell` (responsive NavigationRail / BottomBar + MiniPlayer)
-  - `GlassNowPlayingPage` (blurred album backdrop + synced lyrics)
-  - `DynamicLyricStage` (8 curated visual themes + beat-reactive 3D particles)
-  - `ThemeSwitcherUI` (mood & album-art dynamic color palettes)
-  - `CarModeView` & `DesktopLyricsOverlay` / `MiniPlayerWindow`
-- **Multi-Format Word-by-Word Lyrics**: LRC, VTT, TTML (AMLL), YRC, QRC, and KRC.
-- **Pro Audio & Ecosystem**: 10-band EQ presets, ReplayGain, Crossfade, Gapless, Pitch/Speed (0.5x–3.0x), M3U/CSV/JSON backup & restore, LAN Connect, Last.fm / ListenBrainz / Discord RPC.
-- **Extensible Plugin System**:
-  - **JS Plugins (QuickJS)**: Powered by `pyro_js_plugin_core`, compatible with Spotube JS, LX Music, and MusicFree `.js` plugins.
-  - **Unified Media Models**: Powered by [choicenew/pyro-media-models](https://github.com/choicenew/pyro-media-models).
-  - **NewPipe Hetu SDK**: [choicenew/newpipe-hetu](https://github.com/choicenew/newpipe-hetu).
+<p>
+  <a href="https://github.com/choicenew/musicoly/releases/latest">
+    <img src="https://img.shields.io/github/v/release/choicenew/musicoly?style=flat-square&color=00B4D8&label=Latest%20Release" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/choicenew/musicoly/releases/latest">
+    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20iOS%20%7C%20Android%20TV-0A66C2?style=flat-square" alt="Platforms" />
+  </a>
+  <a href="https://flutter.dev">
+    <img src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50" />
+  </a>
+  <a href="packages/music_source/pyro_js_plugin_core">
+    <img src="https://img.shields.io/badge/Runtime-QuickJS%20(flutter__js)-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="QuickJS flutter_js" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" />
+  </a>
+</p>
 
-## Releases
+<p>
+  <a href="#-下载与安装"><strong>立即下载</strong></a> ·
+  <a href="#-为什么选择-musicoly">核心特性</a> ·
+  <a href="#-插件生态与开发文档">插件生态</a> ·
+  <a href="#-架构概览">架构概览</a> ·
+  <a href="#-快速开始">快速开始</a>
+</p>
 
-Pre-built binaries for **Android (APK)**, **Linux**, **Windows**, and **iOS (unsigned)** are automatically built and published via GitHub Actions on every `v*` tag.
+<img src="assets/pyro_music-hero-banner.png" alt="Musicoly Hero Banner" width="100%" />
+
+</div>
+
+---
+
+> **纯本地 & 零内置音源核心**：Musicoly 出厂不内置任何第三方受版权保护的流媒体源，所有在线解析、歌词增强、听歌上报与元信息刮削均通过独立、可审查的 **QuickJS `.js` 插件沙盒**按需加载，让核心代码保持极简与纯净。
+
+---
+
+## ✨ 为什么选择 Musicoly？
+
+| 维度 | 核心亮点 |
+| :--- | :--- |
+| **🧩 多生态 JS 插件引擎** | 基于 [`flutter_js`](https://pub.dev/packages/flutter_js) **QuickJS 沙盒**（[`pyro_js_plugin_core`](packages/music_source/pyro_js_plugin_core)），原生兼容 **Spotube JS / LX Music（洛雪 `.js`）/ MusicFree（`.js`）/ Pyro JS** 插件规范，同时保留对旧版 **`.ht`（Hetu Script）** 插件的兼容支持。 |
+| **🔎 跨平台聚合搜索与自动换源** | 支持多音源并行搜索、基于规范指纹的自动去重与结果聚合；当主音源播放失败或失效时，智能中枢自动切换备用音源无缝续播。 |
+| **🔌 插件化 Scrobbler 与刮削体系** | **Last.fm**、**ListenBrainz**、**Discord RPC**、**MusicBrainz / CoverArt** 刮削及 **LRCLIB** 歌词均由外部 JS 插件驱动，宿主核心零硬编码耦合；OS 原生系统媒体控制（SMTC / MPRIS / MediaStyle / NowPlaying）内置直通。 |
+| **📺 全平台 + Android TV 遥控体验** | 一套代码覆盖 **Android / Windows / Linux / iOS / Android TV**；针对大屏电视设备提供完整的 **方向键焦点导航**（D-Pad Focus），同时具备自适应 `NavigationRail` / 底部栏与车载模式（`CarModeView`）。 |
+| **🗂️ 本地曲库 + 远程挂载 + 云端同步** | 并发扫描本地无损音频（`flac`、`mp3`、`m4a`、`wav`、`ogg`、`opus`、`alac`、`ape`、`dsf`），支持 **WebDAV / Navidrome / Subsonic** 远程挂载、**GitHub Gist & Gitee** 云端歌单同步、内置标签编辑器与目录封面回退（`cover.jpg` / `Folder.jpg`），以及 **智能播放列表规则引擎** 与 M3U / CSV / JSON 导入导出。 |
+| **🎨 高美学视觉与专业级播放** | 内置 **8 套动态歌词舞台**（极光 / 黑胶 / 霓虹 / 极简 / 落日 / 赛博 / 森屿 / 丝绒）、**LRC / VTT / TTML (AMLL) / QRC / YRC / KRC** 多格式与逐字歌词渲染、毛玻璃桌面底栏与悬浮歌词窗、右侧停靠队列 / 歌词抽屉；音频引擎支持 **10 段 EQ**、**ReplayGain**、**变速变调（0.5x–3.0x）**、**Gapless** 无缝播放、**Crossfade** 淡入淡出，并内置 **24 小时听歌统计回顾看板**。 |
+
+---
+
+## 📦 下载与安装
+
+前往 [**GitHub Releases（最新版本）**](https://github.com/choicenew/musicoly/releases/latest) 获取由 GitHub Actions 自动构建的预编译安装包：
+
+| 平台 | 构建产物 | 说明 |
+| :--- | :--- | :--- |
+| **Android / Android TV** | `app-release.apk` | 通用 Release APK，兼容手机、平板与电视盒子 |
+| **Windows (x64)** | `musicoly-windows-x64.zip` | 解压即用，已内置 VC++ 运行时 DLL |
+| **Linux (x64)** | `musicoly-linux-x64.tar.gz` | Release 打包目录（依赖 `libmpv` 与 GTK3） |
+| **iOS (Unsigned)** | `musicoly-ios-unsigned.ipa` | 未签名 IPA，需使用自签工具（如 AltStore / Sideloadly）安装 |
+
+> **Android 覆盖安装提示**：如果从旧版本或不同签名来源（例如本地调试包与 CI Release 包）升级安装时提示「签名不一致 / 无法安装」，请先卸载旧版本（建议提前在应用内导出歌单备份），再安装最新 APK。
+
+---
+
+## 🧩 插件生态与开发文档
+
+所有插件均在受控沙盒中运行，按需声明能力（`source` / `lyrics` / `scrobbler` / `scraper`），可热插拔加载与卸载。
+
+### 开发规范文档
+- [Scrobbler / 集成插件开发规范（QuickJS）](docs/plugins/scrobbler_plugin_spec.md) — `manifest()`、`onNowPlaying`、`onScrobble`、`onLove`、`onPause`、`onStop` 标准接口定义
+- [多音源聚合与自动换源规范（QuickJS）](docs/plugins/mymusic_source_spec.md) — `myMusic` / `music-lib` / `sodam` / LX Music 经典脚本适配规范与 `AutoSourceFallbackService` 说明
+- [超级通用插件端口与多态实体规范（V2.0）](docs/UNIVERSAL_PLUGIN_PORT_SPEC.md) — `PluginCapability`、多态 DTO 与智能中枢调度规范
+- [插件开发规范（Hetu / 通用）](docs/plugins/PLUGIN_DEVELOPMENT_SPEC.md)
+- [插件目录索引（Hetu SDK & 示例）](docs/plugins/README.md)
+
+### 内置可运行参考插件
+
+| 插件脚本 | 类型 | 用途说明 |
+| :--- | :---: | :--- |
+| [`lastfm_scrobbler_plugin.js`](docs/plugins/lastfm_scrobbler_plugin.js) | QuickJS | Last.fm 听歌记录上报、Now Playing 与红心同步 |
+| [`listenbrainz_scrobbler_plugin.js`](docs/plugins/listenbrainz_scrobbler_plugin.js) | QuickJS | ListenBrainz 开源听歌历史记录与反馈上报 |
+| [`discord_rpc_plugin.js`](docs/plugins/discord_rpc_plugin.js) | QuickJS | Discord Rich Presence 正在播放状态同步 |
+| [`musicbrainz_scraper_plugin.js`](docs/plugins/musicbrainz_scraper_plugin.js) | QuickJS | MusicBrainz 与 Cover Art Archive 元信息/高清封面刮削 |
+| [`lrclib_lyrics_plugin.js`](docs/plugins/lrclib_lyrics_plugin.js) | QuickJS | LRCLIB 同步歌词与纯文本歌词检索 |
+| [`music_lib_adapter_plugin.js`](docs/plugins/music_lib_adapter_plugin.js) | QuickJS | `music-lib` 多源结构适配器（搜索 / 音质降级回退 / 歌词） |
+| [`sodam_source_adapter_plugin.js`](docs/plugins/sodam_source_adapter_plugin.js) | QuickJS | `sodam` 音源适配器（实际音质标示 / 纯音乐歌词跳过） |
+| [`STANDARD_PLUGIN_TEMPLATE.ht`](docs/plugins/STANDARD_PLUGIN_TEMPLATE.ht) | Hetu | 旧版 `.ht` 标准插件模板 |
+| [`lrclib_lyrics_plugin.ht`](docs/plugins/lrclib_lyrics_plugin.ht) | Hetu | LRCLIB 歌词插件（Hetu 版） |
+| [`qq_lyrics_plugin.ht`](docs/plugins/qq_lyrics_plugin.ht) | Hetu | QQ 歌词插件示例（Hetu 版） |
+| [`open_rule_source_plugin.ht`](docs/plugins/open_rule_source_plugin.ht) | Hetu | 开放规则音源示例（Hetu 版） |
+| [`radio_browser_plugin.ht`](docs/plugins/radio_browser_plugin.ht) | Hetu | Radio Browser 网络电台插件（Hetu 版） |
+| [`podcast_itunes_rss_plugin.ht`](docs/plugins/podcast_itunes_rss_plugin.ht) | Hetu | iTunes & RSS 播客插件（Hetu 版） |
+
+### 关联开源基础包
+- [`choicenew/pyro-media-models`](https://github.com/choicenew/pyro-media-models) — 统一媒体数据模型
+- [`choicenew/newpipe-hetu`](https://github.com/choicenew/newpipe-hetu) — 纯 Hetu Script NewPipe / YouTube 提取器 SDK
+
+---
+
+## 🏗️ 架构概览
+
+Musicoly 采用严格的 **Protocol – Hub – Driver – Connector – UI** 模块化分层架构，所有核心子域（`music_source`、`audio_player`、`scrobbler`、`lyric`、`storage_backup`、`player_effects`、`tag_editor`、`theme_aesthetic`、`visual_stage`、`desktop_kit`、`sponsor_block`）均保持契约解耦：
+
+```mermaid
+flowchart TB
+    UI["UI Layer\n(AdaptiveShell / GlassNowPlaying / DynamicLyricStage / DesktopKit)"]
+    Conn["Connector Layer\n(Riverpod State & Orchestration)"]
+    Hub["Hub Layer\n(Smart Router / Fallback / Fingerprint Dedup)"]
+    Proto["Protocol Layer\n(Capability Contracts & Polymorphic DTOs)"]
+
+    subgraph Drivers["Driver Layer (Pluggable Backends)"]
+        Local["Local Scanner & Tag Editor\n(FLAC/MP3/ALAC/DSF/WebDAV/Subsonic)"]
+        Audio["Audio Engine\n(just_audio / media_kit / 10-Band EQ / ReplayGain)"]
+        QuickJS["QuickJS Sandbox (flutter_js)\n(Spotube JS / LX / MusicFree / Pyro JS / Scrobblers)"]
+        Hetu["Legacy Hetu Runtime (.ht)\n(Backward Compatibility)"]
+        Lyric["Multi-Format Lyric Engine\n(LRC / VTT / TTML / QRC / YRC / KRC)"]
+    end
+
+    UI --> Conn --> Hub --> Proto
+    Hub --> Local
+    Hub --> Audio
+    Hub --> QuickJS
+    Hub --> Hetu
+    Hub --> Lyric
+```
+
+---
+
+## 🚀 快速开始
+
+### 环境要求
+- Flutter **3.50** / Dart SDK `>=3.8.0`
+- Linux 构建额外依赖：`clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libmpv-dev libsecret-1-dev libjsoncpp-dev libayatana-appindicator3-dev libnotify-dev`
+- Windows / Android / iOS 按官方 Flutter 工具链配置
+
+### 本地运行与构建
+
+```bash
+# 1. 克隆仓库
+git clone https://github.com/choicenew/musicoly.git
+cd musicoly
+
+# 2. 获取依赖
+flutter pub get
+
+# 3. 运行（按平台选择目标设备）
+flutter run -d linux     # 或 windows / android / ios
+
+# 4. 构建 Release 产物
+flutter build apk --release
+flutter build windows --release
+flutter build linux --release
+flutter build ios --release --no-codesign
+```
+
+---
+
+## 🙏 生态致谢与设计参考
+
+Musicoly 在交互美学、播放体验、架构设计与插件兼容性上深受以下优秀开源项目启发，在此致以诚挚感谢：
+
+- **播放器设计与体验**：[YesPlayMusic](https://github.com/qier222/YesPlayMusic) · [Feishin](https://github.com/jeffvli/feishin) · [Spotube](https://github.com/KRTirtho/spotube) · [Harmonoid](https://github.com/harmonoid/harmonoid) · [Metrolist](https://github.com/mostafaalagamy/Metrolist) · [AlgerMusicPlayer](https://github.com/algerkong/AlgerMusicPlayer)
+- **歌词舞台与生态组件**：Folia major · [myMusic](https://github.com/mytv-android/myMusic) · [music-lib](https://github.com/guohuiyuan/music-lib) · [sodam](https://github.com/sodahub-org/sodam)
+
+---
+
+## 📄 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。欢迎通过 Issue 与 Pull Request 参与贡献，或分享你编写的 QuickJS 插件！

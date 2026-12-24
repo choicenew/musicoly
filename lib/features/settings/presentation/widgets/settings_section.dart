@@ -10,6 +10,7 @@ import 'package:pyro_music/features/settings/presentation/widgets/downloads_sett
 import 'package:pyro_music/features/settings/presentation/widgets/playback_settings.dart';
 import 'package:pyro_music/features/settings/presentation/widgets/equalizer_settings.dart';
 import 'package:pyro_music/features/settings/presentation/widgets/scrobbler_settings.dart';
+import 'package:pyro_music/features/settings/presentation/widgets/sync_settings_card.dart';
 import 'package:pyro_music/features/settings/presentation/widgets/backup_restore_settings.dart';
 
 /// 设置模块主布局
@@ -42,6 +43,8 @@ class SettingsSection extends StatelessWidget {
         const DownloadsSettings(),
         const Divider(),
         const ScrobblerSettings(),
+        const Divider(),
+        const SyncSettingsCard(),
         const Divider(),
         const BackupRestoreSettings(),
         const Divider(),
