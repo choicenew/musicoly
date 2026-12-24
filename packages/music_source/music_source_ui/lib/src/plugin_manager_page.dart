@@ -83,6 +83,66 @@ const List<PluginEntry> _kDefaultStoreCatalog = [
     capabilities: ['同步歌词', '自动匹配', '免 Key'],
   ),
   PluginEntry(
+    id: 'store_amll_ttml_lyrics',
+    name: 'AMLL 逐字歌词 (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community',
+    category: '歌词',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '通过 QuickJS 插件加载 AMLL / TTML 开源逐字歌词源，支持行内时间轴与翻译音译。',
+    capabilities: ['逐字歌词', 'TTML', '翻译音译'],
+  ),
+  PluginEntry(
+    id: 'store_lastfm_scrobbler',
+    name: 'Last.fm Scrobbler (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community',
+    category: '上报',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '插件化 Last.fm 听歌上报脚本，支持 onNowPlaying / onScrobble / onLove 生命周期钩子。',
+    capabilities: ['听歌上报', '50%/4分钟阈值', '喜欢同步'],
+  ),
+  PluginEntry(
+    id: 'store_listenbrainz_scrobbler',
+    name: 'ListenBrainz Scrobbler (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community',
+    category: '上报',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '开源 ListenBrainz 听歌记录上报插件，使用 User Token 直连提交播放历史与正在播放状态。',
+    capabilities: ['听歌上报', 'User Token', '开源协议'],
+  ),
+  PluginEntry(
+    id: 'store_discord_rpc',
+    name: 'Discord Rich Presence (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community',
+    category: '上报',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '通过插件桥接将当前播放曲目、专辑封面与进度状态同步到 Discord 个人资料。',
+    capabilities: ['状态同步', '封面显示', 'Listening 按钮'],
+  ),
+  PluginEntry(
+    id: 'store_musicbrainz_acoustid_scraper',
+    name: 'MusicBrainz / AcoustID 刮削 (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community',
+    category: '刮削',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '基于音频指纹（AcoustID）与 MusicBrainz 数据库的插件化元信息与封面刮削脚本。',
+    capabilities: ['音频指纹', '标签刮削', 'MBID 补全'],
+  ),
+  PluginEntry(
+    id: 'store_open_rule_scraper',
+    name: '开放规则音乐刮削适配器 (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community',
+    category: '刮削',
+    runtime: PluginRuntimeType.pyroJs,
+    description: '自定义 JSON/正则规则驱动的通用音乐元信息、专辑封面与歌词刮削适配器。',
+    capabilities: ['开放规则', '封面刮削', '自定义映射'],
+  ),
+  PluginEntry(
     id: 'store_radio_browser',
     name: 'Radio Browser 全球电台',
     version: '1.1.0',
@@ -174,7 +234,15 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
   String _searchQuery = '';
   String _selectedCategory = '全部';
 
-  static const List<String> _categories = ['全部', '音源', '歌词', '电台播客', '元信息'];
+  static const List<String> _categories = [
+    '全部',
+    '音源',
+    '歌词',
+    '上报',
+    '刮削',
+    '电台播客',
+    '元信息',
+  ];
 
   @override
   void initState() {
@@ -519,7 +587,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
           child: TextField(
             decoration: InputDecoration(
-              hintText: '搜索 JS 插件（歌词 / 电台 / 播客 / LX / MusicFree）',
+              hintText: '搜索 JS 插件（音源 / 歌词 / 上报 / 刮削 / 电台 / 播客）',
               prefixIcon: const Icon(Icons.search, size: 20),
               isDense: true,
               filled: true,
