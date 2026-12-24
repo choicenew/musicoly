@@ -7,7 +7,7 @@
 
 const LASTFM_API_ENDPOINT = 'https://ws.audioscrobbler.com/2.0/';
 
-export function manifest() {
+function manifest() {
   return {
     id: 'store_lastfm_scrobbler',
     name: 'Last.fm Scrobbler (JS)',
@@ -62,44 +62,46 @@ function encodeForm(params) {
 }
 
 async function callLastfm(method, extraParams, ctx) {
-  const { apiKey, apiSecret, sessionKey } = ctx?.config || {};
+  const cfg = (ctx && ctx.config) || {};
+  const { apiKey, apiSecret, sessionKey } = cfg;
   if (!apiKey || !apiSecret || !sessionKey) {
     return { ok: false, retryable: false, message: '缺少 Last.fm API Key / Secret / Session Key 配置' };
   }
 
-  const params = {
-    method,
-    api_key: apiKey,
-    sk: sessionKey,
-    ...extraParams,
-  };
-  params.api_sig = buildApiSignature(params, apiSecret, ctx.crypto.md5);
+  const md5 = (ctx && ctx.crypto && ctx.crypto.md5) || (globalThis.pyroCrypto && globalThis.pyroCrypto.md5);
+  const httpReq = (ctx && ctx.http && ctx.http.request) || (globalThis.pyroNet && globalThis.pyroNet.request);
+  if (!md5 || !httpReq) {
+    return { ok: false, retryable: false, message: '宿主未提供 crypto/http 桥接能力' };
+  }
+
+  const params = Object.assign({ method, api_key: apiKey, sk: sessionKey }, extraParams);
+  params.api_sig = buildApiSignature(params, apiSecret, md5);
   params.format = 'json';
 
   try {
-    const res = await ctx.http.request({
+    const res = await httpReq({
       url: LASTFM_API_ENDPOINT,
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: encodeForm(params),
     });
 
-    if (res.status >= 200 && res.status < 300) {
-      return { ok: true, data: res.json ? res.json() : res.body };
+    const status = res.status || res.statusCode || 0;
+    if (status >= 200 && status < 300) {
+      return { ok: true, data: res.data !== undefined ? res.data : res.body };
     }
     return {
       ok: false,
-      retryable: res.status >= 500 || res.status === 429,
-      message: `Last.fm API error: HTTP ${res.status}`,
+      retryable: status >= 500 || status === 429,
+      message: `Last.fm API error: HTTP ${status}`,
     };
   } catch (err) {
-    ctx?.log?.warn?.(`[Last.fm] ${method} failed: ${err?.message || err}`);
-    return { ok: false, retryable: true, message: String(err?.message || err) };
+    return { ok: false, retryable: true, message: String((err && err.message) || err) };
   }
 }
 
-export async function onNowPlaying(track, ctx) {
-  if (!track?.title || !track?.artist) {
+async function onNowPlaying(track, ctx) {
+  if (!track || !track.title || !track.artist) {
     return { ok: false, retryable: false, message: '缺少曲目标题或艺术家信息' };
   }
   return callLastfm(
@@ -115,8 +117,8 @@ export async function onNowPlaying(track, ctx) {
   );
 }
 
-export async function onScrobble(track, ctx) {
-  if (!track?.title || !track?.artist) {
+async function onScrobble(track, ctx) {
+  if (!track || !track.title || !track.artist) {
     return { ok: false, retryable: false, message: '缺少曲目标题或艺术家信息' };
   }
   const timestamp = track.startedAt || Math.floor(Date.now() / 1000);
@@ -134,16 +136,21 @@ export async function onScrobble(track, ctx) {
   );
 }
 
-export async function onLove(track, loved, ctx) {
-  if (!track?.title || !track?.artist) {
+async function onLove(track, loved, ctx) {
+  if (!track || !track.title || !track.artist) {
     return { ok: false, retryable: false, message: '缺少曲目标题或艺术家信息' };
   }
   return callLastfm(
     loved ? 'track.love' : 'track.unlove',
-    {
-      artist: track.artist,
-      track: track.title,
-    },
+    { artist: track.artist, track: track.title },
     ctx,
   );
+}
+
+globalThis.manifest = manifest;
+globalThis.onNowPlaying = onNowPlaying;
+globalThis.onScrobble = onScrobble;
+globalThis.onLove = onLove;
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { manifest, onNowPlaying, onScrobble, onLove };
 }

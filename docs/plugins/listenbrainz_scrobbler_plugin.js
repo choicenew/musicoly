@@ -8,7 +8,7 @@
 const LB_SUBMIT_URL = 'https://api.listenbrainz.org/1/submit-listens';
 const LB_FEEDBACK_URL = 'https://api.listenbrainz.org/1/feedback/recording-feedback';
 
-export function manifest() {
+function manifest() {
   return {
     id: 'store_listenbrainz_scrobbler',
     name: 'ListenBrainz Scrobbler (JS)',
@@ -43,7 +43,7 @@ export function manifest() {
 }
 
 function getEndpoint(ctx, defaultUrl) {
-  const custom = ctx?.config?.endpoint?.trim();
+  const custom = ctx && ctx.config && ctx.config.endpoint ? String(ctx.config.endpoint).trim() : '';
   if (!custom) return defaultUrl;
   const base = custom.replace(/\/+$/, '');
   if (defaultUrl.includes('recording-feedback')) {
@@ -58,94 +58,79 @@ function buildTrackMetadata(track) {
     track_name: track.title,
   };
   if (track.album) metadata.release_name = track.album;
-  const additional = {
-    media_player: 'Musicoly',
-  };
-  if (track.durationSeconds) {
-    additional.duration_ms = Math.round(track.durationSeconds * 1000);
-  }
-  if (track.mbid) {
-    additional.recording_mbid = track.mbid;
-  }
+  const additional = { media_player: 'Musicoly' };
+  if (track.durationSeconds) additional.duration_ms = Math.round(track.durationSeconds * 1000);
+  if (track.mbid) additional.recording_mbid = track.mbid;
   metadata.additional_info = additional;
   return metadata;
 }
 
 async function postJson(url, payload, ctx) {
-  const token = ctx?.config?.userToken?.trim();
+  const token = ctx && ctx.config && ctx.config.userToken ? String(ctx.config.userToken).trim() : '';
   if (!token) {
     return { ok: false, retryable: false, message: '缺少 ListenBrainz User Token' };
   }
-
+  const httpReq = (ctx && ctx.http && ctx.http.request) || (globalThis.pyroNet && globalThis.pyroNet.request);
+  if (!httpReq) {
+    return { ok: false, retryable: false, message: '宿主未提供 http 桥接能力' };
+  }
   try {
-    const res = await ctx.http.request({
+    const res = await httpReq({
       url,
       method: 'POST',
-      headers: {
-        Authorization: `Token ${token}`,
-        'Content-Type': 'application/json',
-      },
+      headers: { Authorization: `Token ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
-
-    if (res.status >= 200 && res.status < 300) {
-      return { ok: true };
-    }
+    const status = res.status || res.statusCode || 0;
+    if (status >= 200 && status < 300) return { ok: true };
     return {
       ok: false,
-      retryable: res.status >= 500 || res.status === 429,
-      message: `ListenBrainz API error: HTTP ${res.status}`,
+      retryable: status >= 500 || status === 429,
+      message: `ListenBrainz API error: HTTP ${status}`,
     };
   } catch (err) {
-    ctx?.log?.warn?.(`[ListenBrainz] Request failed: ${err?.message || err}`);
-    return { ok: false, retryable: true, message: String(err?.message || err) };
+    return { ok: false, retryable: true, message: String((err && err.message) || err) };
   }
 }
 
-export async function onNowPlaying(track, ctx) {
-  if (!track?.title || !track?.artist) {
+async function onNowPlaying(track, ctx) {
+  if (!track || !track.title || !track.artist) {
     return { ok: false, retryable: false, message: '缺少曲目标题或艺术家信息' };
   }
   return postJson(
     getEndpoint(ctx, LB_SUBMIT_URL),
-    {
-      listen_type: 'playing_now',
-      payload: [{ track_metadata: buildTrackMetadata(track) }],
-    },
+    { listen_type: 'playing_now', payload: [{ track_metadata: buildTrackMetadata(track) }] },
     ctx,
   );
 }
 
-export async function onScrobble(track, ctx) {
-  if (!track?.title || !track?.artist) {
+async function onScrobble(track, ctx) {
+  if (!track || !track.title || !track.artist) {
     return { ok: false, retryable: false, message: '缺少曲目标题或艺术家信息' };
   }
   const listenedAt = track.startedAt || Math.floor(Date.now() / 1000);
   return postJson(
     getEndpoint(ctx, LB_SUBMIT_URL),
-    {
-      listen_type: 'single',
-      payload: [
-        {
-          listened_at: listenedAt,
-          track_metadata: buildTrackMetadata(track),
-        },
-      ],
-    },
+    { listen_type: 'single', payload: [{ listened_at: listenedAt, track_metadata: buildTrackMetadata(track) }] },
     ctx,
   );
 }
 
-export async function onLove(track, loved, ctx) {
-  if (!track?.mbid) {
+async function onLove(track, loved, ctx) {
+  if (!track || !track.mbid) {
     return { ok: false, retryable: false, message: 'ListenBrainz 喜欢反馈需要 recording_mbid' };
   }
   return postJson(
     getEndpoint(ctx, LB_FEEDBACK_URL),
-    {
-      recording_mbid: track.mbid,
-      score: loved ? 1 : 0,
-    },
+    { recording_mbid: track.mbid, score: loved ? 1 : 0 },
     ctx,
   );
+}
+
+globalThis.manifest = manifest;
+globalThis.onNowPlaying = onNowPlaying;
+globalThis.onScrobble = onScrobble;
+globalThis.onLove = onLove;
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { manifest, onNowPlaying, onScrobble, onLove };
 }

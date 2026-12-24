@@ -15,7 +15,6 @@ import 'package:pyro_music/core/services/equalizer_service.dart';
 import 'package:pyro_music/core/services/desktop_service.dart';
 import 'package:pyro_music/core/services/web_server_service.dart';
 import 'package:pyro_music/core/services/scrobbler_manager.dart';
-import 'package:pyro_music/features/scrobbler/plugins/lastfm_scrobbler.dart';
 import 'package:pyro_music/features/statistics/services/play_stats_service_impl.dart';
 import 'package:metadata_god/metadata_god.dart';
 
@@ -196,11 +195,8 @@ class ServiceInitializer {
       () => ScrobblerManager(),
     );
 
-    // 4.13 注册 Scrobbler 插件 (将来可动态加载)
-    registry.registerPlatformService<LastfmScrobbler>(
-      'lastfm',
-      () => LastfmScrobbler(),
-    );
+    // 4.13 Scrobbler & Scraper (Last.fm / ListenBrainz / Discord RPC / MusicBrainz)
+    // 均通过 JsPluginEngineService 外部 JS 插件加载，不再内置硬编码注册。
 
     // 5. 启动基础服务（单项超时保护，绝不阻塞 runApp）
     for (final name in ['player_service', 'play_stats_service', 'scrobbler_manager']) {
