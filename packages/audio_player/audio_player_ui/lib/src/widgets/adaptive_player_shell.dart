@@ -68,6 +68,17 @@ class AdaptivePlayerShell extends StatelessWidget {
         final playerWidget =
             miniPlayer ?? MiniPlayerWidget(onTap: onMiniPlayerTap);
 
+        final theme = Theme.of(context);
+        final colorScheme = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+        final railBg = colorScheme.surfaceContainerLowest;
+        final indicatorShape = RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        );
+        final indicatorColor = colorScheme.primary.withValues(
+          alpha: isDark ? 0.18 : 0.12,
+        );
+
         if (useRail) {
           return Scaffold(
             body: Column(
@@ -76,7 +87,29 @@ class AdaptivePlayerShell extends StatelessWidget {
                   child: Row(
                     children: [
                       NavigationRail(
+                        backgroundColor: railBg,
                         extended: extendRail,
+                        minWidth: 76,
+                        minExtendedWidth: 204,
+                        groupAlignment: -0.9,
+                        indicatorColor: indicatorColor,
+                        indicatorShape: indicatorShape,
+                        selectedIconTheme: IconThemeData(
+                          color: colorScheme.primary,
+                          size: 22,
+                        ),
+                        unselectedIconTheme: IconThemeData(
+                          color: colorScheme.onSurfaceVariant,
+                          size: 22,
+                        ),
+                        selectedLabelTextStyle: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        unselectedLabelTextStyle: theme.textTheme.labelMedium?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w500,
+                        ),
                         selectedIndex: selectedIndex,
                         onDestinationSelected: (index) {
                           debugPrint(
@@ -88,10 +121,11 @@ class AdaptivePlayerShell extends StatelessWidget {
                         trailing: railTrailing,
                         labelType: extendRail
                             ? NavigationRailLabelType.none
-                            : NavigationRailLabelType.selected,
+                            : NavigationRailLabelType.all,
                         destinations: destinations
                             .map(
                               (d) => NavigationRailDestination(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
                                 icon: _buildIcon(d.icon, d.badge),
                                 selectedIcon: _buildIcon(
                                   d.selectedIcon ?? d.icon,
@@ -102,7 +136,11 @@ class AdaptivePlayerShell extends StatelessWidget {
                             )
                             .toList(),
                       ),
-                      const VerticalDivider(width: 1, thickness: 1),
+                      VerticalDivider(
+                        width: 1,
+                        thickness: 0.5,
+                        color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                      ),
                       Expanded(child: body),
                     ],
                   ),
@@ -127,26 +165,64 @@ class AdaptivePlayerShell extends StatelessWidget {
                   duration: const Duration(milliseconds: 220),
                   child: playerWidget,
                 ),
-              NavigationBar(
-                selectedIndex: selectedIndex,
-                onDestinationSelected: (index) {
-                  debugPrint(
-                    '[AdaptivePlayerShell] BottomBar destination selected: $index',
-                  );
-                  onDestinationSelected(index);
-                },
-                destinations: destinations
-                    .map(
-                      (d) => NavigationDestination(
-                        icon: _buildIcon(d.icon, d.badge),
-                        selectedIcon: _buildIcon(
-                          d.selectedIcon ?? d.icon,
-                          d.badge,
-                        ),
-                        label: d.label,
+              NavigationBarTheme(
+                data: NavigationBarThemeData(
+                  height: 64,
+                  backgroundColor: colorScheme.surface.withValues(alpha: 0.94),
+                  elevation: 0,
+                  indicatorColor: indicatorColor,
+                  indicatorShape: indicatorShape,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  iconTheme: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return IconThemeData(color: colorScheme.primary, size: 22);
+                    }
+                    return IconThemeData(color: colorScheme.onSurfaceVariant, size: 22);
+                  }),
+                  labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      );
+                    }
+                    return theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    );
+                  }),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(
+                        color: colorScheme.outlineVariant.withValues(alpha: 0.25),
+                        width: 0.5,
                       ),
-                    )
-                    .toList(),
+                    ),
+                  ),
+                  child: NavigationBar(
+                    selectedIndex: selectedIndex,
+                    onDestinationSelected: (index) {
+                      debugPrint(
+                        '[AdaptivePlayerShell] BottomBar destination selected: $index',
+                      );
+                      onDestinationSelected(index);
+                    },
+                    destinations: destinations
+                        .map(
+                          (d) => NavigationDestination(
+                            icon: _buildIcon(d.icon, d.badge),
+                            selectedIcon: _buildIcon(
+                              d.selectedIcon ?? d.icon,
+                              d.badge,
+                            ),
+                            label: d.label,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
               ),
             ],
           ),

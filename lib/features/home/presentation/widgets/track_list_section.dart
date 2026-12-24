@@ -77,71 +77,85 @@ class TrackListSection extends ConsumerWidget {
 
   Widget _buildAdTile(BuildContext context, AdMediaModel ad) {
     final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.tertiaryContainer.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: theme.colorScheme.tertiary.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.tertiary,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Icon(Icons.stars, color: theme.colorScheme.onTertiary, size: 24),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.tertiary,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                      child: Text(
-                        ad.sponsorTag,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onTertiary,
-                          fontSize: 8,
-                        ),
-                      ),
+    final colors = theme.colorScheme;
+
+    return ListTile(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      onTap: () => debugPrint('[AdStream] Tapped ad tile: ${ad.id} -> ${ad.targetUrl}'),
+      leading: SizedBox(
+        width: 48,
+        height: 48,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: Container(
+            color: colors.surfaceContainerHigh,
+            alignment: Alignment.center,
+            child: ad.imageUrl != null
+                ? Image.network(
+                    ad.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.auto_awesome_outlined,
+                      size: 20,
+                      color: colors.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        ad.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
-                if (ad.description != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    ad.description!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
+                  )
+                : Icon(
+                    Icons.auto_awesome_outlined,
+                    size: 20,
+                    color: colors.onSurfaceVariant,
                   ),
-                ],
-              ],
+          ),
+        ),
+      ),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              ad.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.normal,
+              ),
             ),
           ),
-          const Icon(Icons.arrow_forward_ios, size: 14),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: colors.outlineVariant.withValues(alpha: 0.4),
+                width: 0.5,
+              ),
+            ),
+            child: Text(
+              ad.sponsorTag,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+                fontSize: 9,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
         ],
+      ),
+      subtitle: ad.description != null
+          ? Text(
+              ad.description!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            )
+          : null,
+      trailing: Icon(
+        Icons.open_in_new_rounded,
+        size: 16,
+        color: colors.onSurfaceVariant,
       ),
     );
   }

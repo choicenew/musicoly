@@ -9,6 +9,7 @@ class WordByWordLyricWidget extends StatelessWidget {
   final double fontSize;
   final Color activeColor;
   final Color inactiveColor;
+  final TextAlign textAlign;
 
   const WordByWordLyricWidget({
     super.key,
@@ -18,6 +19,7 @@ class WordByWordLyricWidget extends StatelessWidget {
     this.fontSize = 22.0,
     required this.activeColor,
     required this.inactiveColor,
+    this.textAlign = TextAlign.center,
   });
 
   @override
@@ -26,18 +28,25 @@ class WordByWordLyricWidget extends StatelessWidget {
       // 普通整句歌词
       return Text(
         line.text,
-        textAlign: TextAlign.center,
+        textAlign: textAlign,
         style: TextStyle(
           fontSize: isCurrentLine ? fontSize + 4 : fontSize,
-          fontWeight: isCurrentLine ? FontWeight.bold : FontWeight.w500,
+          fontWeight: isCurrentLine ? FontWeight.w700 : FontWeight.w500,
+          height: 1.35,
           color: isCurrentLine ? activeColor : inactiveColor,
         ),
       );
     }
 
     // 逐字/逐音节歌词流式填色与缩放动效
+    final wrapAlignment = switch (textAlign) {
+      TextAlign.left || TextAlign.start => WrapAlignment.start,
+      TextAlign.right || TextAlign.end => WrapAlignment.end,
+      _ => WrapAlignment.center,
+    };
+
     return Wrap(
-      alignment: WrapAlignment.center,
+      alignment: wrapAlignment,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: line.words.map((syllable) {
         final isPassed = currentPosition >= syllable.endTime;

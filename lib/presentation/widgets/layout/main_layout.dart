@@ -44,38 +44,70 @@ class MainLayout extends ConsumerWidget {
     final hasTrack = playerState.currentTrack != null;
     final currentPath = GoRouterState.of(context).uri.path;
     final selectedIndex = _selectedIndexForPath(currentPath);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return AdaptivePlayerShell(
+      railLeading: Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 16),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                colorScheme.primary,
+                colorScheme.tertiary,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.primary.withValues(alpha: 0.28),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(
+            Icons.graphic_eq_rounded,
+            color: colorScheme.onPrimary,
+            size: 22,
+          ),
+        ),
+      ),
       destinations: const [
         AdaptiveShellDestination(
-          label: 'Home',
+          label: '首页',
           icon: Icons.home_outlined,
-          selectedIcon: Icons.home,
+          selectedIcon: Icons.home_rounded,
         ),
         AdaptiveShellDestination(
-          label: 'Library',
+          label: '曲库',
           icon: Icons.library_music_outlined,
-          selectedIcon: Icons.library_music,
+          selectedIcon: Icons.library_music_rounded,
         ),
         AdaptiveShellDestination(
-          label: 'Search',
+          label: '搜索',
           icon: Icons.search_outlined,
-          selectedIcon: Icons.search,
+          selectedIcon: Icons.search_rounded,
         ),
         AdaptiveShellDestination(
-          label: 'Plugins',
+          label: '插件',
           icon: Icons.extension_outlined,
-          selectedIcon: Icons.extension,
+          selectedIcon: Icons.extension_rounded,
         ),
         AdaptiveShellDestination(
-          label: 'Settings',
+          label: '设置',
           icon: Icons.settings_outlined,
-          selectedIcon: Icons.settings,
+          selectedIcon: Icons.settings_rounded,
         ),
       ],
       selectedIndex: selectedIndex,
       onDestinationSelected: (index) {
         if (index >= 0 && index < _routePaths.length) {
+          debugPrint('[MainLayout] Navigating to ${_routePaths[index]}');
           context.go(_routePaths[index]);
         }
       },

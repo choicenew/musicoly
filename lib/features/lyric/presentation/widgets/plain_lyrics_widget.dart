@@ -5,10 +5,12 @@ import 'package:pyro_music/features/lyric/controllers/lyric_controller.dart';
 /// 纯文本歌词展示组件
 class PlainLyricsWidget extends ConsumerWidget {
   final LyricData lyrics;
+  final TextAlign textAlign;
 
   const PlainLyricsWidget({
     super.key,
     required this.lyrics,
+    this.textAlign = TextAlign.center,
   });
 
   @override
@@ -17,8 +19,14 @@ class PlainLyricsWidget extends ConsumerWidget {
     final theme = Theme.of(context);
 
     if (lyrics.plainLyrics == null || lyrics.plainLyrics!.isEmpty) {
-      return const Center(
-        child: Text('无纯文本歌词'),
+      return Center(
+        child: Text(
+          '无纯文本歌词',
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.65),
+            fontSize: 16,
+          ),
+        ),
       );
     }
 
@@ -28,15 +36,38 @@ class PlainLyricsWidget extends ConsumerWidget {
         return ValueListenableBuilder<double>(
           valueListenable: lyricController.lineSpacing,
           builder: (context, lineSpacing, _) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(24.0),
-              child: SelectableText(
-                lyrics.plainLyrics!,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontSize: fontSize,
-                  height: lineSpacing,
-                  color: Colors.white,
+            return ShaderMask(
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Colors.white,
+                  Colors.white,
+                  Colors.transparent,
+                ],
+                stops: [0.0, 0.08, 0.88, 1.0],
+              ).createShader(bounds),
+              blendMode: BlendMode.dstIn,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(32.0, 28.0, 32.0, 128.0),
+                child: Align(
+                  alignment: textAlign == TextAlign.left || textAlign == TextAlign.start
+                      ? Alignment.centerLeft
+                      : Alignment.center,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: SelectableText(
+                      lyrics.plainLyrics!,
+                      textAlign: textAlign,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontSize: fontSize + 1,
+                        height: (lineSpacing * 1.25).clamp(1.4, 3.0),
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white.withValues(alpha: 0.90),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             );

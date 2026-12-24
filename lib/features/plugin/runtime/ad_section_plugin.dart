@@ -5,8 +5,15 @@ import 'package:pyro_music/features/plugin/plugin_source_contract.dart';
 
 /// Dynamic Sponsor Ad Plugin providing native square, circle, and tile Ad items
 class AdSectionPlugin implements PluginSourceContract {
+  static const String id = 'org.pyromusic.ads';
+
+  /// Whether this native ad stream plugin is currently active.
+  bool enabled;
+
+  AdSectionPlugin({this.enabled = true});
+
   @override
-  String get pluginId => 'org.pyromusic.ads';
+  String get pluginId => id;
 
   @override
   String get pluginName => 'Sponsor Ads';
@@ -19,6 +26,9 @@ class AdSectionPlugin implements PluginSourceContract {
 
   @override
   Future<List<HomeSectionModel>> fetchHomeSections() async {
+    if (!enabled) {
+      return [];
+    }
     const nativeSquareAd = AdMediaModel(
       id: 'ad_square_1',
       name: 'Pyro Hi-Res DAC Amp',

@@ -1,24 +1,25 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar_community/isar.dart';
 import 'package:get_it/get_it.dart';
+import 'package:isar_community/isar.dart';
 import 'package:pyro_music/core/database/isar/entities/track_entity.dart';
-import 'package:pyro_music/presentation/widgets/common/track_tile.dart';
-import 'package:pyro_music/generated/app_localizations.dart';
 import 'package:pyro_music/core/models/track_model.dart';
+import 'package:pyro_music/core/services/local_scanner_service.dart';
+import 'package:pyro_music/core/services/service_registry.dart';
 import 'package:pyro_music/features/local_music/providers/local_scanner_provider.dart';
 import 'package:pyro_music/features/local_music/providers/multi_select_provider.dart';
-import 'package:pyro_music/presentation/widgets/common/selection_action_bar.dart';
-
-import 'package:pyro_music/core/services/service_registry.dart';
-import 'package:pyro_music/core/models/track_interface.dart';
-import 'package:pyro_music/features/player/services/player_service.dart';
-import 'package:pyro_music/core/services/local_scanner_service.dart';
-import 'package:pyro_music/features/playlist/providers/playlist_provider.dart';
-
 import 'package:pyro_music/features/player/providers/playback_provider.dart';
+import 'package:pyro_music/features/player/services/player_service.dart';
+import 'package:pyro_music/features/playlist/providers/playlist_provider.dart';
+import 'package:pyro_music/features/playlist/services/playlist_service.dart';
+import 'package:pyro_music/generated/app_localizations.dart';
+import 'package:pyro_music/presentation/widgets/common/selection_action_bar.dart';
+import 'package:pyro_music/presentation/widgets/common/track_tile.dart';
 
+enum _LibraryTab { songs, albums, artists, playlists, favorites }
+
+/// Harmonoid / Metrolist / Spotube-inspired Library page.
 class LocalMusicPage extends ConsumerStatefulWidget {
   const LocalMusicPage({super.key});
 
@@ -26,7 +27,10 @@ class LocalMusicPage extends ConsumerStatefulWidget {
   ConsumerState<LocalMusicPage> createState() => _LocalMusicPageState();
 
   // Method for TrackTile and other widgets to show playlist selection
-  static Future<String?> showPlaylistSelectionDialog(BuildContext context, WidgetRef ref) async {
+  static Future<String?> showPlaylistSelectionDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final playlistService = ref.read(playlistServiceProvider);
     final playlists = await playlistService.getUserPlaylists();
@@ -48,7 +52,10 @@ class LocalMusicPage extends ConsumerStatefulWidget {
           children: [
             Text(
               l10n.add_to_playlist,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             if (playlists.isEmpty)
@@ -58,7 +65,9 @@ class LocalMusicPage extends ConsumerStatefulWidget {
               )
             else
               ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.5),
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.5,
+                ),
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: playlists.length,
@@ -80,7 +89,8 @@ class LocalMusicPage extends ConsumerStatefulWidget {
               onTap: () async {
                 final newName = await showCreatePlaylistDialog(context);
                 if (newName != null && context.mounted) {
-                  final newPlaylist = await playlistService.createPlaylist(name: newName);
+                  final newPlaylist =
+                      await playlistService.createPlaylist(name: newName);
                   if (newPlaylist != null && context.mounted) {
                     Navigator.pop(context, newPlaylist.id);
                   }
@@ -101,13 +111,14 @@ class LocalMusicPage extends ConsumerStatefulWidget {
   static Future<String?> showCreatePlaylistDialog(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
-    
+
     return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
         child: Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
@@ -119,7 +130,10 @@ class LocalMusicPage extends ConsumerStatefulWidget {
             children: [
               Text(
                 l10n.create_playlist,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -127,7 +141,9 @@ class LocalMusicPage extends ConsumerStatefulWidget {
                 autofocus: true,
                 decoration: InputDecoration(
                   hintText: l10n.playlist_name,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -153,8 +169,10 @@ class LocalMusicPage extends ConsumerStatefulWidget {
   }
 }
 
-class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+class _LocalMusicPageState extends ConsumerState<LocalMusicPage> {
+  final TextEditingController _searchController = TextEditingController();
+  _LibraryTab _activeTab = _LibraryTab.songs;
+  String _query = '';
   List<TrackEntity> _tracks = [];
   bool _isLoading = true;
   StreamSubscription? _subscription;
@@ -162,14 +180,13 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
     _loadTracks();
     _subscribeToChanges();
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _searchController.dispose();
     _subscription?.cancel();
     super.dispose();
   }
@@ -183,12 +200,9 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
 
   Future<void> _loadTracks() async {
     final isar = GetIt.instance<Isar>();
-    // 过滤出本地轨道 (localPath 不为空)
-    final tracks = await isar.trackEntitys
-        .filter()
-        .localPathIsNotNull()
-        .findAll();
-    
+    final tracks =
+        await isar.trackEntitys.filter().localPathIsNotNull().findAll();
+
     if (mounted) {
       setState(() {
         _tracks = tracks;
@@ -197,69 +211,106 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
     }
   }
 
+  Future<void> _triggerScan() async {
+    debugPrint('LocalMusicPage: scanning local music');
+    await ref.read(localScannerProvider.notifier).scan();
+    await _loadTracks();
+  }
+
+  List<TrackEntity> _filterTracks(List<TrackEntity> source) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return source;
+    return source.where((t) {
+      final nameMatch = t.name.toLowerCase().contains(q);
+      final albumMatch = (t.albumName ?? '').toLowerCase().contains(q);
+      final artistMatch =
+          (t.artistNames ?? const []).any((a) => a.toLowerCase().contains(q));
+      return nameMatch || albumMatch || artistMatch;
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isScanning = ref.watch(localScannerProvider);
     final selectedIds = ref.watch(multiSelectProvider);
     final isSelectionMode = selectedIds.isNotEmpty;
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.local_music),
+        title: isSelectionMode
+            ? Text('已选择 ${selectedIds.length} 首')
+            : const Text(
+                '曲库',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
         leading: isSelectionMode
             ? IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => ref.read(multiSelectProvider.notifier).clear(),
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () =>
+                    ref.read(multiSelectProvider.notifier).clear(),
               )
             : null,
         actions: [
           if (isSelectionMode)
             IconButton(
-              icon: const Icon(Icons.select_all),
+              icon: const Icon(Icons.select_all_rounded),
+              tooltip: '全选',
               onPressed: () {
                 final allIds = _tracks.map((t) => t.trackId).toList();
                 ref.read(multiSelectProvider.notifier).selectAll(allIds);
               },
             )
           else ...[
+            if (_activeTab == _LibraryTab.playlists)
+              IconButton(
+                icon: const Icon(Icons.playlist_add_rounded),
+                tooltip: l10n.create_playlist,
+                onPressed: () async {
+                  final name =
+                      await LocalMusicPage.showCreatePlaylistDialog(context);
+                  if (name != null && name.trim().isNotEmpty) {
+                    debugPrint('LocalMusicPage: create playlist "$name"');
+                    await ref
+                        .read(playlistServiceProvider)
+                        .createPlaylist(name: name.trim());
+                    if (mounted) setState(() {});
+                  }
+                },
+              ),
             IconButton(
-              icon: isScanning 
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.refresh),
-              onPressed: isScanning ? null : () async {
-                await ref.read(localScannerProvider.notifier).scan();
-                await _loadTracks();
-              },
+              icon: isScanning
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh_rounded),
+              tooltip: '扫描本地音乐',
+              onPressed: isScanning ? null : _triggerScan,
             ),
           ],
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          tabs: [
-            Tab(text: l10n.all_tracks),
-            Tab(text: l10n.recently_added),
-            Tab(text: l10n.recently_played),
-            Tab(text: l10n.most_played),
-          ],
-        ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildTrackList(_tracks),
-                _buildSmartTrackList('recently_added'),
-                _buildSmartTrackList('recently_played'),
-                _buildSmartTrackList('most_played'),
-              ],
-            ),
+      body: Column(
+        children: [
+          // Segmented tabs + Quick-filter search bar
+          _buildLibraryHeader(theme),
+
+          // Active tab body
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _buildActiveTabBody(l10n, isScanning, theme),
+          ),
+        ],
+      ),
       bottomNavigationBar: SelectionActionBar(
         allIds: _tracks.map((t) => t.trackId).toList(),
         onPlayNext: () async {
-          final playerService = ServiceRegistry().getService<PlayerService>('player_service');
+          final playerService =
+              ServiceRegistry().getService<PlayerService>('player_service');
           if (playerService != null) {
             await playerService.addTracksNext(selectedIds.toList());
             if (context.mounted) {
@@ -271,12 +322,14 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
           }
         },
         onAddToPlaylist: () async {
-          final playlistId = await LocalMusicPage.showPlaylistSelectionDialog(context, ref);
+          final playlistId =
+              await LocalMusicPage.showPlaylistSelectionDialog(context, ref);
           if (playlistId != null) {
-            final success = await ref.read(playlistServiceProvider).addTracksToPlaylist(
-              playlistId: playlistId,
-              trackIds: selectedIds.toList(),
-            );
+            final success =
+                await ref.read(playlistServiceProvider).addTracksToPlaylist(
+                      playlistId: playlistId,
+                      trackIds: selectedIds.toList(),
+                    );
             if (success && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(l10n.added_to_playlist)),
@@ -298,14 +351,18 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context, true),
-                  child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
+                  child: Text(
+                    l10n.delete,
+                    style: const TextStyle(color: Colors.red),
+                  ),
                 ),
               ],
             ),
           );
 
           if (confirm == true) {
-            final scannerService = ServiceRegistry().getService<LocalScannerService>('local_scanner');
+            final scannerService = ServiceRegistry()
+                .getService<LocalScannerService>('local_scanner');
             if (scannerService != null) {
               await scannerService.deleteTracks(selectedIds.toList());
               ref.read(multiSelectProvider.notifier).clear();
@@ -317,20 +374,173 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
     );
   }
 
-  Widget _buildTrackList(List<TrackEntity> tracks) {
+  Widget _buildLibraryHeader(ThemeData theme) {
+    const tabs = [
+      (_LibraryTab.songs, '歌曲', Icons.music_note_rounded),
+      (_LibraryTab.albums, '专辑', Icons.album_rounded),
+      (_LibraryTab.artists, '艺术家', Icons.person_rounded),
+      (_LibraryTab.playlists, '歌单', Icons.queue_music_rounded),
+      (_LibraryTab.favorites, '收藏', Icons.favorite_rounded),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 760;
+          final chips = SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: tabs.map((tab) {
+                final isSelected = _activeTab == tab.$1;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    selected: isSelected,
+                    showCheckmark: false,
+                    avatar: Icon(
+                      tab.$3,
+                      size: 16,
+                      color: isSelected
+                          ? theme.colorScheme.onPrimaryContainer
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    label: Text(
+                      tab.$2,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight:
+                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                    selectedColor: theme.colorScheme.primaryContainer,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.45),
+                    side: BorderSide(
+                      color: isSelected
+                          ? theme.colorScheme.primary.withValues(alpha: 0.35)
+                          : Colors.transparent,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    onSelected: (_) {
+                      if (_activeTab != tab.$1) {
+                        setState(() => _activeTab = tab.$1);
+                        debugPrint('LocalMusicPage: tab -> ${tab.$1.name}');
+                      }
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          );
+
+          final searchBox = SizedBox(
+            height: 40,
+            width: isWide ? 280 : double.infinity,
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              style: const TextStyle(fontSize: 13.5),
+              decoration: InputDecoration(
+                hintText: '快速筛选歌曲、专辑、艺术家...',
+                hintStyle: TextStyle(
+                  fontSize: 13,
+                  color: theme.colorScheme.onSurfaceVariant
+                      .withValues(alpha: 0.72),
+                ),
+                prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 16),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: theme.colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.45),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.5),
+                    width: 1,
+                  ),
+                ),
+              ),
+            ),
+          );
+
+          if (isWide) {
+            return Row(
+              children: [
+                Expanded(child: chips),
+                const SizedBox(width: 12),
+                searchBox,
+              ],
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              chips,
+              const SizedBox(height: 10),
+              searchBox,
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildActiveTabBody(
+    AppLocalizations l10n,
+    bool isScanning,
+    ThemeData theme,
+  ) {
+    return switch (_activeTab) {
+      _LibraryTab.songs => _buildTrackList(_filterTracks(_tracks), l10n, isScanning),
+      _LibraryTab.albums => _buildAlbumsGrid(_filterTracks(_tracks), isScanning, theme),
+      _LibraryTab.artists => _buildArtistsGrid(_filterTracks(_tracks), isScanning, theme),
+      _LibraryTab.playlists => _buildPlaylistsGrid(l10n, theme),
+      _LibraryTab.favorites => _buildFavoritesList(_filterTracks(_tracks), l10n, isScanning),
+    };
+  }
+
+  Widget _buildTrackList(
+    List<TrackEntity> tracks,
+    AppLocalizations l10n,
+    bool isScanning,
+  ) {
     if (tracks.isEmpty) {
-      final l10n = AppLocalizations.of(context);
-      final isScanning = ref.watch(localScannerProvider);
-      return _buildEmptyState(l10n, isScanning);
+      return _buildEmptyState(
+        icon: Icons.library_music_outlined,
+        title: _query.isNotEmpty ? '没有匹配的歌曲' : '曲库还是空的',
+        subtitle: _query.isNotEmpty
+            ? '试试更换搜索关键词'
+            : '扫描设备上的本地音频文件，即刻开始构建你的个人音乐库',
+        isScanning: isScanning,
+        showScanButton: _query.isEmpty,
+      );
     }
 
     final trackIds = tracks.map((t) => t.trackId).toList();
 
     return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 100),
       itemCount: tracks.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {
-          return _buildPlayHeader(trackIds);
+          return _buildPlayHeader(trackIds, l10n);
         }
         final entity = tracks[index - 1];
         return _buildTrackTile(entity, trackIds, index - 1);
@@ -338,31 +548,285 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
     );
   }
 
-  Widget _buildPlayHeader(List<String> trackIds) {
-    final l10n = AppLocalizations.of(context);
+  Widget _buildFavoritesList(
+    List<TrackEntity> filteredTracks,
+    AppLocalizations l10n,
+    bool isScanning,
+  ) {
+    final favorites = filteredTracks.where((t) => t.isFavorite).toList();
+    if (favorites.isEmpty) {
+      return _buildEmptyState(
+        icon: Icons.favorite_border_rounded,
+        title: _query.isNotEmpty ? '没有匹配的收藏歌曲' : '暂无收藏歌曲',
+        subtitle: _query.isNotEmpty
+            ? '试试更换搜索关键词'
+            : '点击歌曲旁的爱心按钮，你喜欢的音乐会自动出现在这里',
+        isScanning: isScanning,
+        showScanButton: _tracks.isEmpty && _query.isEmpty,
+      );
+    }
 
+    final trackIds = favorites.map((t) => t.trackId).toList();
+
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 100),
+      itemCount: favorites.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return _buildPlayHeader(trackIds, l10n);
+        }
+        final entity = favorites[index - 1];
+        return _buildTrackTile(entity, trackIds, index - 1);
+      },
+    );
+  }
+
+  Widget _buildAlbumsGrid(
+    List<TrackEntity> tracks,
+    bool isScanning,
+    ThemeData theme,
+  ) {
+    final grouped = <String, List<TrackEntity>>{};
+    for (final track in tracks) {
+      final album = (track.albumName != null && track.albumName!.trim().isNotEmpty)
+          ? track.albumName!.trim()
+          : '未知专辑';
+      grouped.putIfAbsent(album, () => []).add(track);
+    }
+
+    if (grouped.isEmpty) {
+      return _buildEmptyState(
+        icon: Icons.album_outlined,
+        title: _query.isNotEmpty ? '没有匹配的专辑' : '暂无本地专辑',
+        subtitle: _query.isNotEmpty
+            ? '试试更换搜索关键词'
+            : '扫描本地音乐后将自动按专辑整理封面与曲目',
+        isScanning: isScanning,
+        showScanButton: _query.isEmpty,
+      );
+    }
+
+    final entries = grouped.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 190,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 0.78,
+      ),
+      itemCount: entries.length,
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        final first = entry.value.first;
+        final artistLabel = (first.artistNames != null &&
+                first.artistNames!.isNotEmpty)
+            ? first.artistNames!.join(', ')
+            : '未知艺术家';
+        final ids = entry.value.map((t) => t.trackId).toList();
+
+        return _LibraryGridCard(
+          title: entry.key,
+          subtitle: '$artistLabel · ${entry.value.length} 首',
+          imageUrl: first.imageUrl,
+          fallbackIcon: Icons.album_rounded,
+          onTap: () {
+            debugPrint('LocalMusicPage: play album "${entry.key}"');
+            ref
+                .read(playbackStateProvider.notifier)
+                .playTracks(ids, initialIndex: 0);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildArtistsGrid(
+    List<TrackEntity> tracks,
+    bool isScanning,
+    ThemeData theme,
+  ) {
+    final grouped = <String, List<TrackEntity>>{};
+    for (final track in tracks) {
+      final names = (track.artistNames != null && track.artistNames!.isNotEmpty)
+          ? track.artistNames!
+          : const ['未知艺术家'];
+      for (final raw in names) {
+        final artist = raw.trim().isNotEmpty ? raw.trim() : '未知艺术家';
+        grouped.putIfAbsent(artist, () => []).add(track);
+      }
+    }
+
+    if (grouped.isEmpty) {
+      return _buildEmptyState(
+        icon: Icons.person_outline_rounded,
+        title: _query.isNotEmpty ? '没有匹配的艺术家' : '暂无艺术家',
+        subtitle: _query.isNotEmpty
+            ? '试试更换搜索关键词'
+            : '扫描本地音乐后将自动按艺术家归类作品',
+        isScanning: isScanning,
+        showScanButton: _query.isEmpty,
+      );
+    }
+
+    final entries = grouped.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 180,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 0.80,
+      ),
+      itemCount: entries.length,
+      itemBuilder: (context, index) {
+        final entry = entries[index];
+        final first = entry.value.first;
+        final ids = entry.value.map((t) => t.trackId).toList();
+
+        return _LibraryGridCard(
+          title: entry.key,
+          subtitle: '${entry.value.length} 首歌曲',
+          imageUrl: first.imageUrl,
+          fallbackIcon: Icons.person_rounded,
+          isCircular: true,
+          onTap: () {
+            debugPrint('LocalMusicPage: play artist "${entry.key}"');
+            ref
+                .read(playbackStateProvider.notifier)
+                .playTracks(ids, initialIndex: 0);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildPlaylistsGrid(AppLocalizations l10n, ThemeData theme) {
+    return FutureBuilder<List<PlaylistInterface>>(
+      future: ref.read(playlistServiceProvider).getUserPlaylists(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return _buildEmptyState(
+            icon: Icons.error_outline_rounded,
+            title: '加载歌单失败',
+            subtitle: '${snapshot.error}',
+            isScanning: false,
+            showScanButton: false,
+          );
+        }
+
+        final q = _query.trim().toLowerCase();
+        final playlists = (snapshot.data ?? []).where((p) {
+          if (q.isEmpty) return true;
+          return p.name.toLowerCase().contains(q) ||
+              (p.description ?? '').toLowerCase().contains(q);
+        }).toList();
+
+        if (playlists.isEmpty) {
+          return _buildEmptyState(
+            icon: Icons.queue_music_rounded,
+            title: _query.isNotEmpty ? '没有匹配的歌单' : '还没有自建歌单',
+            subtitle: _query.isNotEmpty
+                ? '试试更换搜索关键词'
+                : '创建歌单来整理你的最爱歌曲与主题合集',
+            isScanning: false,
+            showScanButton: false,
+            customAction: FilledButton.icon(
+              onPressed: () async {
+                final name =
+                    await LocalMusicPage.showCreatePlaylistDialog(context);
+                if (name != null && name.trim().isNotEmpty) {
+                  await ref
+                      .read(playlistServiceProvider)
+                      .createPlaylist(name: name.trim());
+                  if (mounted) setState(() {});
+                }
+              },
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(l10n.create_playlist),
+            ),
+          );
+        }
+
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 190,
+            mainAxisSpacing: 14,
+            crossAxisSpacing: 14,
+            childAspectRatio: 0.78,
+          ),
+          itemCount: playlists.length,
+          itemBuilder: (context, index) {
+            final playlist = playlists[index];
+            return _LibraryGridCard(
+              title: playlist.name,
+              subtitle: l10n.track_count(playlist.totalTracks),
+              imageUrl: playlist.imageUrl,
+              fallbackIcon: Icons.queue_music_rounded,
+              onTap: () async {
+                debugPrint('LocalMusicPage: open playlist "${playlist.name}"');
+                final tracks = await ref
+                    .read(playlistServiceProvider)
+                    .getPlaylistTracks(playlist.id);
+                if (tracks.isNotEmpty) {
+                  await ref.read(playbackStateProvider.notifier).playTracks(
+                        tracks.map((t) => t.id).toList(),
+                        initialIndex: 0,
+                      );
+                } else if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('该歌单暂无歌曲')),
+                  );
+                }
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildPlayHeader(List<String> trackIds, AppLocalizations l10n) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
       child: Row(
         children: [
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: () {
-                ref.read(playbackStateProvider.notifier).playTracks(trackIds, initialIndex: 0);
-              },
-              icon: const Icon(Icons.play_arrow),
-              label: Text(l10n.play_all),
-            ),
+          FilledButton.icon(
+            onPressed: () {
+              ref
+                  .read(playbackStateProvider.notifier)
+                  .playTracks(trackIds, initialIndex: 0);
+            },
+            icon: const Icon(Icons.play_arrow_rounded, size: 18),
+            label: Text(l10n.play_all),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () {
-                final shuffledIds = List<String>.from(trackIds)..shuffle();
-                ref.read(playbackStateProvider.notifier).playTracks(shuffledIds, initialIndex: 0);
-              },
-              icon: const Icon(Icons.shuffle),
-              label: Text(l10n.shuffle_all),
+          const SizedBox(width: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              final shuffledIds = List<String>.from(trackIds)..shuffle();
+              ref
+                  .read(playbackStateProvider.notifier)
+                  .playTracks(shuffledIds, initialIndex: 0);
+            },
+            icon: const Icon(Icons.shuffle_rounded, size: 17),
+            label: Text(l10n.shuffle_all),
+          ),
+          const Spacer(),
+          Text(
+            '共 ${trackIds.length} 首',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: theme.colorScheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -370,7 +834,11 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
     );
   }
 
-  Widget _buildTrackTile(TrackEntity entity, List<String> playlistTrackIds, int index) {
+  Widget _buildTrackTile(
+    TrackEntity entity,
+    List<String> playlistTrackIds,
+    int index,
+  ) {
     final track = TrackModel(
       id: entity.trackId,
       platform: 'local',
@@ -387,68 +855,199 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> with SingleTick
     return TrackTile(
       track: track,
       onTap: () {
-        ref.read(playbackStateProvider.notifier).playTracks(playlistTrackIds, initialIndex: index);
+        ref
+            .read(playbackStateProvider.notifier)
+            .playTracks(playlistTrackIds, initialIndex: index);
       },
     );
   }
 
-  Widget _buildSmartTrackList(String type) {
-    return FutureBuilder<List<TrackInterface>>(
-      future: ref.read(playlistServiceProvider).getSmartPlaylistTracks(type),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return Center(child: Text('Error: ${snapshot.error}'));
-        }
-        final tracks = snapshot.data ?? [];
-        if (tracks.isEmpty) {
-          return const Center(child: Text('No tracks found'));
-        }
+  Widget _buildEmptyState({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool isScanning,
+    bool showScanButton = true,
+    Widget? customAction,
+  }) {
+    final theme = Theme.of(context);
 
-        return ListView.builder(
-          itemCount: tracks.length + 1,
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              return _buildPlayHeader(tracks.map((t) => t.id).toList());
-            }
-            final track = TrackModel.fromInterface(tracks[index - 1]);
-            return TrackTile(
-              track: track,
-              onTap: () {
-                ref.read(playbackStateProvider.notifier).playTracks(
-                  tracks.map((t) => t.id).toList(),
-                  initialIndex: index - 1,
-                );
-              },
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildEmptyState(AppLocalizations l10n, bool isScanning) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.library_music_outlined, size: 64, color: Colors.grey[400]),
-          const SizedBox(height: 16),
-          Text(l10n.no_tracks_available),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            icon: isScanning 
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.search),
-            label: Text(isScanning ? l10n.scanning : l10n.scan_local_music),
-            onPressed: isScanning ? null : () async {
-              await ref.read(localScannerProvider.notifier).scan();
-              await _loadTracks();
-            },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: theme.colorScheme.primaryContainer
+                      .withValues(alpha: 0.45),
+                ),
+                child: Icon(
+                  icon,
+                  size: 38,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 24),
+              if (customAction != null)
+                customAction
+              else if (showScanButton)
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 13,
+                    ),
+                  ),
+                  icon: isScanning
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.folder_open_rounded, size: 18),
+                  label: Text(isScanning ? '正在扫描...' : '扫描本地音乐'),
+                  onPressed: isScanning ? null : _triggerScan,
+                ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LibraryGridCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String? imageUrl;
+  final IconData fallbackIcon;
+  final bool isCircular;
+  final VoidCallback onTap;
+
+  const _LibraryGridCard({
+    required this.title,
+    required this.subtitle,
+    required this.imageUrl,
+    required this.fallbackIcon,
+    this.isCircular = false,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
+
+    final artFallback = Container(
+      decoration: BoxDecoration(
+        shape: isCircular ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: isCircular ? null : BorderRadius.circular(12),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            theme.colorScheme.surfaceContainerHighest,
+            theme.colorScheme.surfaceContainerLow,
+          ],
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          fallbackIcon,
+          size: 36,
+          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+        ),
+      ),
+    );
+
+    final artwork = hasImage
+        ? (isCircular
+            ? ClipOval(
+                child: Image.network(
+                  imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => artFallback,
+                ),
+              )
+            : ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => artFallback,
+                ),
+              ))
+        : artFallback;
+
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.65),
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: isCircular
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: artwork,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: isCircular ? TextAlign.center : TextAlign.start,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: isCircular ? TextAlign.center : TextAlign.start,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
