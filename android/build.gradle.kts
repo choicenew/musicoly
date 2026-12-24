@@ -47,6 +47,10 @@ subprojects {
             if ((ext.compileSdk ?: 0) < 36) {
                 ext.compileSdk = 36
             }
+            if (project.name == "flutter_js") {
+                ext.compileOptions.sourceCompatibility = JavaVersion.VERSION_1_8
+                ext.compileOptions.targetCompatibility = JavaVersion.VERSION_1_8
+            }
         }
     }
 }
