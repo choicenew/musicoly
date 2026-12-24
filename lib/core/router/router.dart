@@ -1,4 +1,5 @@
 import 'package:audio_player_ui/audio_player_ui.dart' hide PlayerPage;
+import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:music_source_ui/music_source_ui.dart';
 import 'package:storage_backup_ui/storage_backup_ui.dart';
@@ -11,11 +12,37 @@ import 'package:pyro_music/features/local_music/presentation/local_music_page.da
 import 'package:pyro_music/features/lyric/presentation/lyrics_page.dart';
 import 'package:pyro_music/features/player/presentation/player_page.dart';
 import 'package:pyro_music/features/playlist/presentation/playlist_page.dart';
+import 'package:pyro_music/features/plugin/runtime/js_plugin_engine_service.dart';
 import 'package:pyro_music/features/search/presentation/search_page.dart';
 import 'package:pyro_music/features/settings/presentation/settings_page.dart';
 import 'package:pyro_music/features/settings/presentation/cache_settings_page.dart';
 import 'package:pyro_music/features/stats/presentation/listening_stats_page.dart';
 import 'package:pyro_music/presentation/widgets/layout/main_layout.dart';
+
+final JsPluginEngineService _jsPluginEngine = JsPluginEngineService();
+
+PluginRuntimeType _mapEcosystemToRuntime(JsPluginEcosystem eco) {
+  return switch (eco) {
+    JsPluginEcosystem.spotube => PluginRuntimeType.spotube,
+    JsPluginEcosystem.lxMusic => PluginRuntimeType.lxMusic,
+    JsPluginEcosystem.musicFree => PluginRuntimeType.musicFree,
+    JsPluginEcosystem.pyroJs => PluginRuntimeType.pyroJs,
+  };
+}
+
+PluginEntry _toPluginEntry(LoadedJsPlugin p) {
+  return PluginEntry(
+    id: p.id,
+    name: p.name,
+    version: p.version,
+    author: p.author,
+    description: p.description ?? '运行于 flutter_js (QuickJS) 沙盒',
+    sourceUrl: p.sourceUrl,
+    runtime: _mapEcosystemToRuntime(p.ecosystem),
+    capabilities: p.capabilities,
+    enabled: p.enabled,
+  );
+}
 
 final router = GoRouter(
   initialLocation: RouteTokens.home,
@@ -68,7 +95,29 @@ final router = GoRouter(
             ),
             GoRoute(
               path: 'plugins',
-              builder: (context, state) => const PluginManagerPage(),
+              builder: (context, state) => PluginManagerPage(
+                initialPlugins: _jsPluginEngine.plugins.map(_toPluginEntry).toList(),
+                onImportFromFile: () async {
+                  final picked = await FilePicker.platform.pickFiles(
+                    type: FileType.custom,
+                    allowedExtensions: const ['js', 'json', 'ht'],
+                  );
+                  final path = picked?.files.single.path;
+                  if (path == null || path.isEmpty) return null;
+                  final loaded = await _jsPluginEngine.loadFromFile(path);
+                  return _toPluginEntry(loaded);
+                },
+                onImportFromUrl: (url) async {
+                  final loaded = await _jsPluginEngine.loadFromUrl(url);
+                  return _toPluginEntry(loaded);
+                },
+                onTogglePlugin: (pluginId, enabled) async {
+                  _jsPluginEngine.setEnabled(pluginId, enabled);
+                },
+                onRemovePlugin: (pluginId) async {
+                  await _jsPluginEngine.unloadPlugin(pluginId);
+                },
+              ),
             ),
             GoRoute(
               path: 'backup-restore',

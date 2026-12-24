@@ -127,6 +127,8 @@ dependencies:
     path: packages/music_source/music_source_connector
   music_source_ui:
     path: packages/music_source/music_source_ui
+  pyro_js_plugin_core:
+    path: packages/music_source/pyro_js_plugin_core
 
   audio_player_protocol:
     path: packages/audio_player/audio_player_protocol
