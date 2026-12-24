@@ -79,6 +79,7 @@
 ### 开发规范文档
 - [Scrobbler / 集成插件开发规范（QuickJS）](docs/plugins/scrobbler_plugin_spec.md) — `manifest()`、`onNowPlaying`、`onScrobble`、`onLove`、`onPause`、`onStop` 标准接口定义
 - [多音源聚合与自动换源规范（QuickJS）](docs/plugins/mymusic_source_spec.md) — `myMusic` / `music-lib` / `sodam` / LX Music 经典脚本适配规范与 `AutoSourceFallbackService` 说明
+- [外部请求签名桥接规范（`pyroSigner`）](docs/plugins/signer_bridge_spec.md) — 通用 `POST /sign` 插件桥接契约（主 App 零专有二进制/零硬编码耦合，纯插件侧按需加载）
 - [超级通用插件端口与多态实体规范（V2.0）](docs/UNIVERSAL_PLUGIN_PORT_SPEC.md) — `PluginCapability`、多态 DTO 与智能中枢调度规范
 - [插件开发规范（Hetu / 通用）](docs/plugins/PLUGIN_DEVELOPMENT_SPEC.md)
 - [插件目录索引（Hetu SDK & 示例）](docs/plugins/README.md)
@@ -94,6 +95,7 @@
 | [`lrclib_lyrics_plugin.js`](docs/plugins/lrclib_lyrics_plugin.js) | QuickJS | LRCLIB 同步歌词与纯文本歌词检索 |
 | [`music_lib_adapter_plugin.js`](docs/plugins/music_lib_adapter_plugin.js) | QuickJS | `music-lib` 多源结构适配器（搜索 / 音质降级回退 / 歌词） |
 | [`sodam_source_adapter_plugin.js`](docs/plugins/sodam_source_adapter_plugin.js) | QuickJS | `sodam` 音源适配器（实际音质标示 / 纯音乐歌词跳过） |
+| [`external_signer_source_plugin.js`](docs/plugins/external_signer_source_plugin.js) | QuickJS | 通用外部签名桥接（`pyroSigner`）音源插件模板 |
 | [`STANDARD_PLUGIN_TEMPLATE.ht`](docs/plugins/STANDARD_PLUGIN_TEMPLATE.ht) | Hetu | 旧版 `.ht` 标准插件模板 |
 | [`lrclib_lyrics_plugin.ht`](docs/plugins/lrclib_lyrics_plugin.ht) | Hetu | LRCLIB 歌词插件（Hetu 版） |
 | [`qq_lyrics_plugin.ht`](docs/plugins/qq_lyrics_plugin.ht) | Hetu | QQ 歌词插件示例（Hetu 版） |
