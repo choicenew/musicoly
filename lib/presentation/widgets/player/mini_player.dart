@@ -14,6 +14,7 @@ import 'package:pyro_music/features/player/presentation/widgets/audio_effects_di
 import 'package:pyro_music/features/player/presentation/widgets/player_queue_sheet.dart';
 import 'package:pyro_music/features/player/providers/playback_provider.dart';
 import 'package:pyro_music/features/player/providers/player_state_provider.dart';
+import 'package:pyro_music/presentation/widgets/player/side_queue_lyrics_drawer.dart';
 
 /// Persistent adaptive Mini-Player bar.
 ///
@@ -39,12 +40,20 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
   double _lastNonZeroVolume = 0.8;
   bool _artworkHovered = false;
 
+  bool get _useSideDrawer =>
+      MediaQuery.sizeOf(context).width >= kSideDrawerDesktopBreakpoint;
+
   void _openFullPlayer() {
     debugPrint('[MiniPlayer] Opening full player');
     context.push(RouteTokens.player);
   }
 
   void _toggleLyrics() {
+    if (_useSideDrawer) {
+      debugPrint('[MiniPlayer] Toggling lyrics side drawer');
+      ref.read(sideDrawerModeProvider.notifier).toggle(SideDrawerMode.lyrics);
+      return;
+    }
     final currentPath = GoRouterState.of(context).uri.path;
     if (currentPath.startsWith(RouteTokens.lyrics)) {
       if (context.canPop()) {
@@ -59,6 +68,11 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
   }
 
   void _openQueueSheet() {
+    if (_useSideDrawer) {
+      debugPrint('[MiniPlayer] Toggling queue side drawer');
+      ref.read(sideDrawerModeProvider.notifier).toggle(SideDrawerMode.queue);
+      return;
+    }
     debugPrint('[MiniPlayer] Opening playback queue sheet');
     showModalBottomSheet<void>(
       context: context,
@@ -242,7 +256,10 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final currentPath = GoRouterState.of(context).uri.path;
-    final isLyricsOpen = currentPath.startsWith(RouteTokens.lyrics);
+    final drawerMode = ref.watch(sideDrawerModeProvider);
+    final isLyricsOpen = currentPath.startsWith(RouteTokens.lyrics) ||
+        (_useSideDrawer && drawerMode == SideDrawerMode.lyrics);
+    final isQueueOpen = _useSideDrawer && drawerMode == SideDrawerMode.queue;
     final isCompactDesktop = availableWidth < 1020;
 
     final progress =
@@ -518,7 +535,9 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                     _MiniIconButton(
                       icon: Icons.queue_music_rounded,
                       size: 20,
-                      color: colorScheme.onSurfaceVariant,
+                      color: isQueueOpen
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
                       tooltip: '播放队列',
                       onPressed: _openQueueSheet,
                     ),

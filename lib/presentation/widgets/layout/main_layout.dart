@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pyro_music/core/config/route_tokens.dart';
 import 'package:pyro_music/features/player/providers/player_state_provider.dart';
 import 'package:pyro_music/presentation/widgets/player/mini_player.dart';
+import 'package:pyro_music/presentation/widgets/player/side_queue_lyrics_drawer.dart';
 
 class MainLayout extends ConsumerWidget {
   final Widget child;
@@ -41,10 +42,15 @@ class MainLayout extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playerState = ref.watch(playerStateProvider);
+    final drawerMode = ref.watch(sideDrawerModeProvider);
     final hasTrack = playerState.currentTrack != null;
     final currentPath = GoRouterState.of(context).uri.path;
     final selectedIndex = _selectedIndexForPath(currentPath);
     final colorScheme = Theme.of(context).colorScheme;
+    final isDesktopDrawerEnabled =
+        MediaQuery.sizeOf(context).width >= kSideDrawerDesktopBreakpoint;
+    final showSideDrawer =
+        isDesktopDrawerEnabled && drawerMode != SideDrawerMode.closed;
 
     return AdaptivePlayerShell(
       railLeading: Padding(
@@ -111,7 +117,19 @@ class MainLayout extends ConsumerWidget {
           context.go(_routePaths[index]);
         }
       },
-      body: child,
+      body: Row(
+        children: [
+          Expanded(child: child),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.centerRight,
+            child: showSideDrawer
+                ? const SideQueueLyricsDrawer()
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
       miniPlayer: const MiniPlayer(),
       showMiniPlayer: hasTrack,
       onMiniPlayerTap: () => context.push(RouteTokens.player),
