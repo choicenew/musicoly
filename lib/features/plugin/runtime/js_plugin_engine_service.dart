@@ -384,6 +384,11 @@ class JsPluginEngineService {
     return _invoke(pluginId, 'getLyrics', <dynamic>[track]);
   }
 
+  /// Invokes `scrapeMetadata(query)` on a loaded JS scraper plugin.
+  Future<dynamic> scrapeMetadata(String pluginId, dynamic query) async {
+    return _invoke(pluginId, 'scrapeMetadata', <dynamic>[query]);
+  }
+
   /// Dispatches a Scrobbler hook (`onNowPlaying`, `onScrobble`, `onLove`) across enabled plugins.
   Future<void> dispatchScrobbleHook(String hookName, Map<String, dynamic> payload) async {
     for (final entry in _plugins.entries) {

@@ -50,9 +50,13 @@
 | :---: | :---: |
 | ![首页](docs/screenshots/home.png) | ![JS 插件商店](docs/screenshots/plugins_store.png) |
 
-| 曲库（分段标签 · 快捷筛选 · 本地扫描） | 设置（高对比主题预设 · Gapless · ReplayGain） |
+| 曲库（拖拽文件夹导入 · JS 插件刮削 · 快捷筛选） | JS 插件实测已安装（GitHub 拉取 → QuickJS 运行） |
 | :---: | :---: |
-| ![曲库](docs/screenshots/library.png) | ![设置](docs/screenshots/settings_scrolled.png) |
+| ![曲库](docs/screenshots/library.png) | ![已安装 JS 插件](docs/screenshots/plugins_installed.png) |
+
+| 设置（高对比主题预设 · Gapless · ReplayGain） | |
+| :---: | :---: |
+| ![设置](docs/screenshots/settings_scrolled.png) | |
 
 ---
 

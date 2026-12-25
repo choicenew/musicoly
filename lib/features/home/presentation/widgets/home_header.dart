@@ -89,11 +89,11 @@ class HomeHeader extends StatelessWidget {
   String _getGreeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
     if (hour < 12) {
-      return l10n.good_morning;
+      return '早上好';
     } else if (hour < 17) {
-      return l10n.good_afternoon;
+      return '下午好';
     } else {
-      return l10n.good_evening;
+      return '晚上好';
     }
   }
 }

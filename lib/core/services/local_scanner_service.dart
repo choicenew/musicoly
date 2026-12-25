@@ -79,16 +79,20 @@ class LocalScannerService extends BaseService {
 
       final List<Directory> scanDirs = [];
       if (Platform.isAndroid) {
-        // Android 常见音乐目录
         scanDirs.add(Directory('/storage/emulated/0/Music'));
         scanDirs.add(Directory('/storage/emulated/0/Download'));
+      } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+        final home = Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
+        if (home != null && home.isNotEmpty) {
+          scanDirs.add(Directory(p.join(home, 'Music')));
+        }
       } else {
-        final musicDir = await getExternalStorageDirectory(); // This is just an example
+        final musicDir = await getExternalStorageDirectory();
         if (musicDir != null) scanDirs.add(musicDir);
       }
 
       final isar = GetIt.instance<Isar>();
-      
+
       for (final dir in scanDirs) {
         if (await dir.exists()) {
           await _scanDirectory(dir, isar);
@@ -99,6 +103,37 @@ class LocalScannerService extends BaseService {
     } finally {
       _isScanning = false;
     }
+  }
+
+  /// Imports dropped or user-selected folder paths and audio files into Isar.
+  /// Returns the number of newly scanned tracks.
+  Future<int> scanPaths(List<String> paths) async {
+    if (_isScanning || paths.isEmpty) return 0;
+    _isScanning = true;
+    int imported = 0;
+    try {
+      final isar = GetIt.instance<Isar>();
+      final beforeCount = await isar.trackEntitys.count();
+      for (final rawPath in paths) {
+        final type = FileSystemEntity.typeSync(rawPath);
+        if (type == FileSystemEntityType.directory) {
+          await _scanDirectory(Directory(rawPath), isar);
+        } else if (type == FileSystemEntityType.file) {
+          final ext = p.extension(rawPath).toLowerCase();
+          if (['.mp3', '.m4a', '.flac', '.wav', '.ogg', '.opus', '.aac', '.wma'].contains(ext)) {
+            await _processFile(File(rawPath), isar);
+          }
+        }
+      }
+      final afterCount = await isar.trackEntitys.count();
+      imported = afterCount - beforeCount;
+      debugPrint('[LocalScannerService] Imported $imported tracks from ${paths.length} dropped/selected path(s)');
+    } catch (e) {
+      debugPrint('[LocalScannerService] scanPaths error: $e');
+    } finally {
+      _isScanning = false;
+    }
+    return imported;
   }
 
   Future<void> _scanDirectory(Directory dir, Isar isar) async {

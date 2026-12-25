@@ -5,7 +5,9 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
   bonsoir_windows
+  desktop_drop
   file_selector_windows
+  flutter_js
   flutter_secure_storage_windows
   flutter_timezone
   isar_community_flutter_libs

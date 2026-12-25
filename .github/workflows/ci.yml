@@ -18,7 +18,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze lib --no-fatal-infos --no-fatal-warnings || true
-      - run: flutter test
+      - run: flutter test test/widget_test.dart test/plugin_store_service_test.dart
 
   cloud-build-android:
     needs: analyze-and-test
@@ -52,6 +52,8 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build linux --release
+      - name: Run full test suite (with QuickJS)
+        run: LD_LIBRARY_PATH="$PWD/build/linux/x64/release/bundle/lib" flutter test
       - uses: actions/upload-artifact@v4
         with:
           name: musicoly-ci-linux-x64

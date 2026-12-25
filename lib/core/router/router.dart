@@ -24,6 +24,8 @@ final JsPluginEngineService _jsPluginEngine = JsPluginEngineService();
 final PluginStoreService _pluginStoreService =
     PluginStoreService(engine: _jsPluginEngine);
 
+JsPluginEngineService getSharedJsPluginEngine() => _jsPluginEngine;
+
 PluginRuntimeType _mapEcosystemToRuntime(JsPluginEcosystem eco) {
   return switch (eco) {
     JsPluginEcosystem.spotube => PluginRuntimeType.spotube,

@@ -3,7 +3,9 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  desktop_drop
   file_selector_linux
+  flutter_js
   flutter_secure_storage_linux
   flutter_timezone
   gtk

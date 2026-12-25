@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:isar_community/isar.dart';
 import 'package:pyro_music/core/database/isar/entities/track_entity.dart';
 import 'package:pyro_music/core/models/track_model.dart';
+import 'package:pyro_music/core/router/router.dart' show getSharedJsPluginEngine;
 import 'package:pyro_music/core/services/local_scanner_service.dart';
 import 'package:pyro_music/core/services/service_registry.dart';
 import 'package:pyro_music/features/local_music/providers/local_scanner_provider.dart';
@@ -175,6 +179,8 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> {
   String _query = '';
   List<TrackEntity> _tracks = [];
   bool _isLoading = true;
+  bool _isDragging = false;
+  bool _isScraping = false;
   StreamSubscription? _subscription;
 
   @override
@@ -215,6 +221,106 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> {
     debugPrint('LocalMusicPage: scanning local music');
     await ref.read(localScannerProvider.notifier).scan();
     await _loadTracks();
+  }
+
+  Future<void> _importPaths(List<String> paths) async {
+    if (paths.isEmpty) return;
+    final scanner = ServiceRegistry().getService<LocalScannerService>('local_scanner');
+    if (scanner == null) return;
+    final imported = await scanner.scanPaths(paths);
+    await _loadTracks();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('已导入 $imported 首本地音频')),
+      );
+    }
+  }
+
+  Future<void> _pickFolderAndImport() async {
+    final dirPath = await FilePicker.platform.getDirectoryPath(
+      dialogTitle: '选择音乐文件夹导入',
+    );
+    if (dirPath != null && dirPath.isNotEmpty) {
+      await _importPaths([dirPath]);
+    }
+  }
+
+  Future<void> _scrapeWithPlugins() async {
+    if (_isScraping) return;
+    final engine = getSharedJsPluginEngine();
+    final enabledPlugins = engine.plugins.where((p) => p.enabled).toList();
+    if (enabledPlugins.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('尚未安装刮削 JS 插件，请先前往 JS 插件商店安装 MusicBrainz / LRCLIB 插件'),
+            action: SnackBarAction(
+              label: '去安装',
+              onPressed: () => context.go('/plugins'),
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    if (_tracks.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('曲库暂无曲目，请先拖入文件夹或扫描本地音乐')),
+        );
+      }
+      return;
+    }
+    setState(() => _isScraping = true);
+    int updated = 0;
+    try {
+      final isar = GetIt.instance<Isar>();
+      for (final track in _tracks) {
+        final artist = (track.artistNames?.isNotEmpty == true)
+            ? track.artistNames!.first
+            : '';
+        for (final plugin in enabledPlugins) {
+          try {
+            final res = await engine.scrapeMetadata(plugin.id, {
+              'title': track.name,
+              'artist': artist,
+            });
+            if (res is Map && res['ok'] == true && res['items'] is List) {
+              final items = res['items'] as List;
+              if (items.isNotEmpty && items.first is Map) {
+                final first = items.first as Map;
+                final newAlbum = first['album']?.toString();
+                final newArt = first['artworkUrl']?.toString();
+                if ((newAlbum != null && newAlbum.isNotEmpty) ||
+                    (newArt != null && newArt.isNotEmpty)) {
+                  await isar.writeTxn(() async {
+                    if (newAlbum != null && newAlbum.isNotEmpty) {
+                      track.albumName = newAlbum;
+                    }
+                    if (newArt != null && newArt.isNotEmpty) {
+                      track.imageUrl = newArt;
+                    }
+                    await isar.trackEntitys.put(track);
+                  });
+                  updated++;
+                  break;
+                }
+              }
+            }
+          } catch (e) {
+            debugPrint('[LocalMusicPage] Scrape skipped for ${plugin.id}: $e');
+          }
+        }
+      }
+      await _loadTracks();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('插件刮削完成：已更新 $updated 首曲目元信息')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isScraping = false);
+    }
   }
 
   List<TrackEntity> _filterTracks(List<TrackEntity> source) {
@@ -280,6 +386,22 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> {
                 },
               ),
             IconButton(
+              icon: const Icon(Icons.create_new_folder_outlined),
+              tooltip: '选择文件夹导入音乐（支持直接拖拽）',
+              onPressed: isScanning ? null : _pickFolderAndImport,
+            ),
+            IconButton(
+              icon: _isScraping
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.auto_fix_high_rounded),
+              tooltip: '使用 JS 插件刮削补全元信息/封面',
+              onPressed: _isScraping ? null : _scrapeWithPlugins,
+            ),
+            IconButton(
               icon: isScanning
                   ? const SizedBox(
                       width: 18,
@@ -293,18 +415,99 @@ class _LocalMusicPageState extends ConsumerState<LocalMusicPage> {
           ],
         ],
       ),
-      body: Column(
-        children: [
-          // Segmented tabs + Quick-filter search bar
-          _buildLibraryHeader(theme),
+      body: DropTarget(
+        onDragEntered: (_) => setState(() => _isDragging = true),
+        onDragExited: (_) => setState(() => _isDragging = false),
+        onDragDone: (detail) async {
+          setState(() => _isDragging = false);
+          final paths = detail.files.map((f) => f.path).toList();
+          debugPrint('[LocalMusicPage] Dropped ${paths.length} path(s)');
+          await _importPaths(paths);
+        },
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                // Segmented tabs + Quick-filter search bar
+                _buildLibraryHeader(theme),
 
-          // Active tab body
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _buildActiveTabBody(l10n, isScanning, theme),
-          ),
-        ],
+                // Subtle drag-drop hint bar when empty
+                if (_tracks.isEmpty && !_isLoading)
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.28),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.drive_folder_upload_rounded,
+                          size: 20,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            '支持直接拖入音乐文件夹或音频文件（FLAC / MP3 / M4A / WAV / OGG / OPUS），或点击右上角「刮削」通过 JS 插件补全封面与元信息',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Active tab body
+                Expanded(
+                  child: _isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _buildActiveTabBody(l10n, isScanning, theme),
+                ),
+              ],
+            ),
+            if (_isDragging)
+              Positioned.fill(
+                child: Container(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.14),
+                  alignment: Alignment.center,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: theme.colorScheme.primary,
+                        width: 2,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.drive_folder_upload_rounded,
+                          size: 48,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          '松开鼠标即可导入文件夹或音频文件',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
       bottomNavigationBar: SelectionActionBar(
         allIds: _tracks.map((t) => t.trackId).toList(),
