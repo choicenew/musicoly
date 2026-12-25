@@ -267,10 +267,10 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
   List<PluginEntry> get _combinedCatalog {
     final map = <String, PluginEntry>{};
     for (final item in _remoteCatalog) {
-      map[item.sourceUrl ?? item.id] = item;
+      map[item.id] = item;
     }
     for (final item in _kDefaultStoreCatalog) {
-      map.putIfAbsent(item.sourceUrl ?? item.id, () => item);
+      map.putIfAbsent(item.id, () => item);
     }
     return map.values.toList(growable: false);
   }

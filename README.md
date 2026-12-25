@@ -44,6 +44,18 @@
 
 ---
 
+## 🖼️ 实机界面预览（Linux Release 实测截图）
+
+| 首页（渐变 Hero · 黑胶封面 · 歌单卡片） | JS 插件中心与第三方商店（QuickJS · 订阅源） |
+| :---: | :---: |
+| ![首页](docs/screenshots/home.png) | ![JS 插件商店](docs/screenshots/plugins_store.png) |
+
+| 曲库（分段标签 · 快捷筛选 · 本地扫描） | 设置（高对比主题预设 · Gapless · ReplayGain） |
+| :---: | :---: |
+| ![曲库](docs/screenshots/library.png) | ![设置](docs/screenshots/settings_scrolled.png) |
+
+---
+
 ## ✨ 为什么选择 Musicoly？
 
 | 维度 | 核心亮点 |
