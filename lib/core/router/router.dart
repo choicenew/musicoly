@@ -13,6 +13,7 @@ import 'package:pyro_music/features/lyric/presentation/lyrics_page.dart';
 import 'package:pyro_music/features/player/presentation/player_page.dart';
 import 'package:pyro_music/features/playlist/presentation/playlist_page.dart';
 import 'package:pyro_music/features/plugin/runtime/js_plugin_engine_service.dart';
+import 'package:pyro_music/features/plugin/runtime/plugin_store_service.dart';
 import 'package:pyro_music/features/search/presentation/search_page.dart';
 import 'package:pyro_music/features/settings/presentation/settings_page.dart';
 import 'package:pyro_music/features/settings/presentation/cache_settings_page.dart';
@@ -20,6 +21,8 @@ import 'package:pyro_music/features/stats/presentation/listening_stats_page.dart
 import 'package:pyro_music/presentation/widgets/layout/main_layout.dart';
 
 final JsPluginEngineService _jsPluginEngine = JsPluginEngineService();
+final PluginStoreService _pluginStoreService =
+    PluginStoreService(engine: _jsPluginEngine);
 
 PluginRuntimeType _mapEcosystemToRuntime(JsPluginEcosystem eco) {
   return switch (eco) {
@@ -28,6 +31,30 @@ PluginRuntimeType _mapEcosystemToRuntime(JsPluginEcosystem eco) {
     JsPluginEcosystem.musicFree => PluginRuntimeType.musicFree,
     JsPluginEcosystem.pyroJs => PluginRuntimeType.pyroJs,
   };
+}
+
+PluginRuntimeType _mapRuntimeString(String runtime) {
+  return switch (runtime) {
+    'spotube' => PluginRuntimeType.spotube,
+    'lxMusic' => PluginRuntimeType.lxMusic,
+    'musicFree' => PluginRuntimeType.musicFree,
+    'legacyHetu' => PluginRuntimeType.legacyHetu,
+    _ => PluginRuntimeType.pyroJs,
+  };
+}
+
+PluginEntry _storeItemToEntry(StorePluginItem item) {
+  return PluginEntry(
+    id: item.id,
+    name: item.name,
+    version: item.version,
+    author: item.author,
+    description: item.description,
+    sourceUrl: item.url,
+    category: item.category,
+    runtime: _mapRuntimeString(item.runtime),
+    capabilities: item.capabilities,
+  );
 }
 
 PluginEntry _toPluginEntry(LoadedJsPlugin p) {
@@ -115,7 +142,33 @@ final router = GoRouter(
                   _jsPluginEngine.setEnabled(pluginId, enabled);
                 },
                 onRemovePlugin: (pluginId) async {
-                  await _jsPluginEngine.unloadPlugin(pluginId);
+                  await _pluginStoreService.uninstallPlugin(pluginId);
+                },
+                onLoadStoreSources: () => _pluginStoreService.getStoreUrls(),
+                onAddStoreSource: (url) => _pluginStoreService.addStoreUrl(url),
+                onRemoveStoreSource: (url) => _pluginStoreService.removeStoreUrl(url),
+                onFetchRemoteCatalog: () async {
+                  final items = await _pluginStoreService.fetchCatalog();
+                  return items.map(_storeItemToEntry).toList(growable: false);
+                },
+                onInstallFromStore: (entry) async {
+                  final url = entry.sourceUrl;
+                  if (url == null || url.isEmpty) return entry;
+                  final loaded = await _pluginStoreService.installFromStore(
+                    StorePluginItem(
+                      id: entry.id,
+                      name: entry.name,
+                      version: entry.version ?? '1.0.0',
+                      author: entry.author,
+                      category: entry.category,
+                      runtime: entry.runtime.name,
+                      url: url,
+                      description: entry.description,
+                      capabilities: entry.capabilities,
+                      storeSource: url,
+                    ),
+                  );
+                  return _toPluginEntry(loaded);
                 },
               ),
             ),

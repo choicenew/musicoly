@@ -213,6 +213,11 @@ class PluginManagerPage extends StatefulWidget {
   final Future<void> Function(String pluginId, bool enabled)? onTogglePlugin;
   final Future<void> Function(String pluginId)? onRemovePlugin;
   final Future<void> Function(String pluginId)? onUpdatePlugin;
+  final Future<List<String>> Function()? onLoadStoreSources;
+  final Future<List<String>> Function(String url)? onAddStoreSource;
+  final Future<List<String>> Function(String url)? onRemoveStoreSource;
+  final Future<List<PluginEntry>> Function()? onFetchRemoteCatalog;
+  final Future<PluginEntry?> Function(PluginEntry entry)? onInstallFromStore;
 
   const PluginManagerPage({
     super.key,
@@ -222,6 +227,11 @@ class PluginManagerPage extends StatefulWidget {
     this.onTogglePlugin,
     this.onRemovePlugin,
     this.onUpdatePlugin,
+    this.onLoadStoreSources,
+    this.onAddStoreSource,
+    this.onRemoveStoreSource,
+    this.onFetchRemoteCatalog,
+    this.onInstallFromStore,
   });
 
   @override
@@ -230,7 +240,10 @@ class PluginManagerPage extends StatefulWidget {
 
 class _PluginManagerPageState extends State<PluginManagerPage> {
   late List<PluginEntry> _plugins;
+  List<PluginEntry> _remoteCatalog = const [];
+  List<String> _storeSources = const [];
   bool _isImporting = false;
+  bool _isRefreshingStore = false;
   String _searchQuery = '';
   String _selectedCategory = '全部';
 
@@ -248,6 +261,155 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
   void initState() {
     super.initState();
     _plugins = List<PluginEntry>.from(widget.initialPlugins ?? const []);
+    _refreshStore();
+  }
+
+  List<PluginEntry> get _combinedCatalog {
+    final map = <String, PluginEntry>{};
+    for (final item in _remoteCatalog) {
+      map[item.sourceUrl ?? item.id] = item;
+    }
+    for (final item in _kDefaultStoreCatalog) {
+      map.putIfAbsent(item.sourceUrl ?? item.id, () => item);
+    }
+    return map.values.toList(growable: false);
+  }
+
+  Future<void> _refreshStore() async {
+    if (widget.onFetchRemoteCatalog == null && widget.onLoadStoreSources == null) {
+      return;
+    }
+    setState(() => _isRefreshingStore = true);
+    try {
+      final sources = widget.onLoadStoreSources != null
+          ? await widget.onLoadStoreSources!()
+          : _storeSources;
+      final catalog = widget.onFetchRemoteCatalog != null
+          ? await widget.onFetchRemoteCatalog!()
+          : _remoteCatalog;
+      if (mounted) {
+        setState(() {
+          _storeSources = sources;
+          _remoteCatalog = catalog;
+        });
+      }
+      debugPrint('[PluginManagerPage] Refreshed store: ${catalog.length} remote items from ${sources.length} sources');
+    } catch (e) {
+      debugPrint('[PluginManagerPage] Store refresh failed: $e');
+    } finally {
+      if (mounted) setState(() => _isRefreshingStore = false);
+    }
+  }
+
+  Future<void> _showStoreSourcesDialog() async {
+    final urlController = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('第三方插件商店订阅源'),
+          content: SizedBox(
+            width: 460,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '支持订阅 Musicoly plugins_index.json 或 MusicFree 插件仓库 JSON，添加后自动聚合进「插件商店」。',
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: urlController,
+                        decoration: const InputDecoration(
+                          labelText: '插件源 JSON URL',
+                          hintText: 'https://example.com/plugins_index.json',
+                          isDense: true,
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: () async {
+                        final url = urlController.text.trim();
+                        if (url.isEmpty || widget.onAddStoreSource == null) return;
+                        try {
+                          final updated = await widget.onAddStoreSource!(url);
+                          urlController.clear();
+                          setDialogState(() => _storeSources = updated);
+                          await _refreshStore();
+                          if (mounted) _showSnackBar('已添加订阅源并刷新商店');
+                        } catch (e) {
+                          if (mounted) _showSnackBar('添加失败: $e', isError: true);
+                        }
+                      },
+                      child: const Text('添加'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (_storeSources.isEmpty)
+                  Text(
+                    '当前仅显示内置索引（连接外部源后可实时拉取第三方插件）',
+                    style: Theme.of(ctx).textTheme.bodySmall,
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 220),
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: _storeSources.length,
+                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      itemBuilder: (_, i) {
+                        final src = _storeSources[i];
+                        return ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.rss_feed_rounded, size: 18),
+                          title: Text(
+                            src,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline, size: 18),
+                            onPressed: () async {
+                              if (widget.onRemoveStoreSource == null) return;
+                              final updated = await widget.onRemoveStoreSource!(src);
+                              setDialogState(() => _storeSources = updated);
+                              await _refreshStore();
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton.icon(
+              onPressed: () async {
+                await _refreshStore();
+                setDialogState(() {});
+              },
+              icon: const Icon(Icons.refresh, size: 16),
+              label: const Text('刷新'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('完成'),
+            ),
+          ],
+        ),
+      ),
+    );
+    urlController.dispose();
   }
 
   PluginRuntimeType _detectRuntime(String source) {
@@ -477,9 +639,29 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
     }
   }
 
-  void _installFromStore(PluginEntry item) {
+  Future<void> _installFromStore(PluginEntry item) async {
+    if (_isImporting) return;
+    if (widget.onInstallFromStore != null &&
+        item.sourceUrl != null &&
+        item.sourceUrl!.isNotEmpty) {
+      setState(() => _isImporting = true);
+      try {
+        final loaded = await widget.onInstallFromStore!(item);
+        if (loaded != null && mounted) {
+          _upsertPlugin(loaded.copyWith(enabled: true));
+          debugPrint('[PluginManagerPage] Installed remote plugin: ${loaded.id}');
+          _showSnackBar('已下载并加载插件: ${loaded.name}');
+        }
+      } catch (e) {
+        debugPrint('[PluginManagerPage] Store install failed: $e');
+        if (mounted) _showSnackBar('安装失败: $e', isError: true);
+      } finally {
+        if (mounted) setState(() => _isImporting = false);
+      }
+      return;
+    }
     _upsertPlugin(item.copyWith(enabled: true));
-    debugPrint('[PluginManagerPage] Installed from store: ${item.id}');
+    debugPrint('[PluginManagerPage] Installed from catalog: ${item.id}');
     _showSnackBar('已添加插件: ${item.name}');
   }
 
@@ -495,6 +677,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final catalog = _combinedCatalog;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -504,7 +687,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
             tabs: [
               Tab(
                 icon: const Icon(Icons.storefront_outlined, size: 18),
-                text: '插件商店 (${_kDefaultStoreCatalog.length})',
+                text: '插件商店 (${catalog.length})',
               ),
               Tab(
                 icon: const Icon(Icons.extension_outlined, size: 18),
@@ -513,6 +696,11 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: '第三方插件商店订阅源',
+              onPressed: _showStoreSourcesDialog,
+              icon: const Icon(Icons.rss_feed_rounded),
+            ),
             IconButton(
               tooltip: '从 URL 导入 .js / manifest.json',
               onPressed: _isImporting ? null : _handleImportFromUrl,
@@ -527,7 +715,8 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
         ),
         body: Column(
           children: [
-            if (_isImporting) const LinearProgressIndicator(minHeight: 2),
+            if (_isImporting || _isRefreshingStore)
+              const LinearProgressIndicator(minHeight: 2),
             // Engine status banner
             Container(
               width: double.infinity,
@@ -544,7 +733,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'QuickJS 插件引擎就绪 · 支持 Pyro JS、LX Music、MusicFree、Spotube JS（兼容旧版河图 .ht）',
+                      'QuickJS 插件引擎就绪 · 支持订阅第三方插件仓库 JSON、LX Music、MusicFree、Spotube JS（兼容旧版 .ht）',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: cs.onSurface,
                             fontWeight: FontWeight.w500,
@@ -570,7 +759,7 @@ class _PluginManagerPageState extends State<PluginManagerPage> {
 
   Widget _buildStoreTab(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final filtered = _kDefaultStoreCatalog.where((p) {
+    final filtered = _combinedCatalog.where((p) {
       final matchesCat =
           _selectedCategory == '全部' || p.category == _selectedCategory;
       final q = _searchQuery.trim().toLowerCase();

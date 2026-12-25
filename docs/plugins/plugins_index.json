@@ -1,0 +1,97 @@
+{
+  "schema": "musicoly.plugins.index",
+  "version": 1,
+  "name": "Musicoly 官方开放插件索引 (QuickJS)",
+  "description": "社区可订阅的标准 QuickJS 插件目录，涵盖 Scrobbler 上报、元信息/歌词刮削、music-lib/sodam 适配器与外部签名桥接模板。",
+  "updatedAt": "2026-12-25",
+  "plugins": [
+    {
+      "id": "store_lastfm_scrobbler",
+      "name": "Last.fm Scrobbler (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "上报",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/lastfm_scrobbler_plugin.js",
+      "description": "插件化 Last.fm 听歌上报脚本，支持 onNowPlaying / onScrobble / onLove。",
+      "capabilities": ["onNowPlaying", "onScrobble", "onLove"]
+    },
+    {
+      "id": "store_listenbrainz_scrobbler",
+      "name": "ListenBrainz Scrobbler (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "上报",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/listenbrainz_scrobbler_plugin.js",
+      "description": "开源 ListenBrainz 听歌记录上报插件，使用 User Token 提交播放历史与反馈。",
+      "capabilities": ["onNowPlaying", "onScrobble", "onLove"]
+    },
+    {
+      "id": "store_discord_rpc",
+      "name": "Discord Rich Presence (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "上报",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/discord_rpc_plugin.js",
+      "description": "将当前播放曲目、专辑封面与 Listening 状态同步到 Discord 个人资料。",
+      "capabilities": ["onNowPlaying", "onScrobble", "onLove", "onPause", "onStop"]
+    },
+    {
+      "id": "store_musicbrainz_scraper",
+      "name": "MusicBrainz / CoverArt 刮削 (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "刮削",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/musicbrainz_scraper_plugin.js",
+      "description": "开源免 Key 音乐元信息与专辑封面刮削插件（MusicBrainz + Cover Art Archive）。",
+      "capabilities": ["scrapeMetadata", "getArtwork"]
+    },
+    {
+      "id": "store_lrclib_lyrics",
+      "name": "LRCLIB 同步歌词 (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "歌词",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/lrclib_lyrics_plugin.js",
+      "description": "开源免 Key 同步歌词刮削插件，自动匹配 LRC 同步歌词与纯文本歌词。",
+      "capabilities": ["getLyrics", "scrapeLyrics"]
+    },
+    {
+      "id": "store_music_lib_adapter",
+      "name": "music-lib 多源适配器 (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "音源",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/music_lib_adapter_plugin.js",
+      "description": "对齐 guohuiyuan/music-lib 结构的多源搜索、音质回退与歌词适配器。",
+      "capabilities": ["search", "getStreamUrl", "getLyrics", "parseLink"]
+    },
+    {
+      "id": "store_sodam_source_adapter",
+      "name": "sodam 音源适配器 (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "音源",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/sodam_source_adapter_plugin.js",
+      "description": "对齐 sodahub-org/sodam 规范的音源适配器（支持实际音质标示与纯音乐识别）。",
+      "capabilities": ["search", "getStreamUrl", "getLyrics"]
+    },
+    {
+      "id": "store_external_signer_template",
+      "name": "外部签名桥接音源模板 (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "音源",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/external_signer_source_plugin.js",
+      "description": "通用 JS 插件模板：通过 globalThis.pyroSigner 调用外部签名服务，不侵入主 App。",
+      "capabilities": ["search", "getStreamUrl", "signerBridge"]
+    }
+  ]
+}
