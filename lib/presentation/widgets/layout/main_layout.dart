@@ -62,15 +62,19 @@ class MainLayout extends ConsumerWidget {
             gradient: LinearGradient(
               colors: [
                 colorScheme.primary,
-                colorScheme.tertiary,
+                Color.lerp(colorScheme.primary, colorScheme.tertiary, 0.45)!,
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.22),
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: colorScheme.primary.withValues(alpha: 0.28),
+                color: colorScheme.primary.withValues(alpha: 0.26),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),

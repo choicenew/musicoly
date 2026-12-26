@@ -4,18 +4,23 @@
 
 # Musicoly
 
-**好音乐，有温度。**
+**集百家之长，自由拼装你的音乐宇宙。**  
+**Best of All Worlds. Assemble Your Music Universe.**
 
-开源跨平台音乐播放器 · 和纸质感 · 逐字歌词 · 插件自由扩展 · 一键生成听歌小票与黑胶画报
+> **中文**：开源、跨平台、插件驱动的模块化音乐播放器。本地无损曲库 + 多生态 QuickJS 插件沙盒 + 和纸与黑胶美学，覆盖 Android / Android TV / Windows / Linux / iOS。  
+> **English**: An open-source, cross-platform, plugin-driven modular music player combining lossless local playback, multi-ecosystem QuickJS plugin sandboxing, and washi/vinyl visual craft across Android, Android TV, Windows, Linux, and iOS.
 
-🌐 **[官网 choicenew.github.io/musicoly](https://choicenew.github.io/musicoly/)** · 📦 **[下载最新版](https://github.com/choicenew/musicoly/releases/latest)**
+> **命名说明 / Naming Note**：应用对外品牌名为 **Musicoly**；由于历史代码演进，Flutter 工程内部的 Dart 包名（见 [`pubspec.yaml`](pubspec.yaml)）仍为 `pyro_music`。  
+> The user-facing app name is **Musicoly**, while the internal Dart package name in [`pubspec.yaml`](pubspec.yaml) remains `pyro_music`.
+
+🌐 **[双语官网 / Bilingual Site: choicenew.github.io/musicoly](https://choicenew.github.io/musicoly/)** · 📦 **[下载最新版 / Latest Release](https://github.com/choicenew/musicoly/releases/latest)**
 
 <p>
   <a href="https://github.com/choicenew/musicoly/releases/latest">
-    <img src="https://img.shields.io/github/v/release/choicenew/musicoly?style=flat-square&color=00B4D8&label=Latest%20Release" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/choicenew/musicoly?style=flat-square&color=C84B31&label=Latest%20Release" alt="Latest Release" />
   </a>
   <a href="https://github.com/choicenew/musicoly/releases/latest">
-    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20Linux%20%7C%20iOS%20%7C%20Android%20TV-0A66C2?style=flat-square" alt="Platforms" />
+    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20TV%20%7C%20Windows%20%7C%20Linux%20%7C%20iOS-2D4263?style=flat-square" alt="Platforms" />
   </a>
   <a href="https://flutter.dev">
     <img src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50" />
@@ -29,10 +34,12 @@
 </p>
 
 <p>
-  <a href="#-下载与安装"><strong>立即下载</strong></a> ·
-  <a href="#-为什么选择-musicoly">核心特性</a> ·
+  <a href="#-为什么选择-musicoly">核心价值</a> ·
+  <a href="#-下载与安装">立即下载</a> ·
+  <a href="#-赞助支持--sponsor">赞助支持</a> ·
+  <a href="#-界面预览">界面预览</a> ·
   <a href="#-插件生态与开发文档">插件生态</a> ·
-  <a href="#-架构概览">架构概览</a> ·
+  <a href="#-架构与双层-packages-目录说明">架构与 Packages</a> ·
   <a href="#-快速开始">快速开始</a>
 </p>
 
@@ -42,27 +49,7 @@
 
 ---
 
-> **纯本地 & 零内置音源核心**：Musicoly 出厂不内置任何第三方受版权保护的流媒体源，所有在线解析、歌词增强、听歌上报与元信息刮削均通过独立、可审查的 **QuickJS `.js` 插件沙盒**按需加载，让核心代码保持极简与纯净。
-
----
-
-## 🖼️ 实机界面预览（Linux Release 实测截图）
-
-| 首页（和纸触感 · 翻滚数字 · 小票/画报入口） | 音乐画报工坊 · 热敏听歌小票（3x 高清 PNG 导出） |
-| :---: | :---: |
-| ![首页](docs/screenshots/home.png) | ![听歌小票](docs/screenshots/share_receipt.png) |
-
-| 黑胶唱片画报（唱片纹理 · 策展排版） | 听歌人格测试卡（稀有度徽章 · 情绪维度） |
-| :---: | :---: |
-| ![黑胶画报](docs/screenshots/share_vinyl.png) | ![听歌人格](docs/screenshots/share_persona.png) |
-
-| JS 插件中心与第三方商店（QuickJS · 订阅源） | JS 插件实测已安装（GitHub 拉取 → QuickJS 运行） |
-| :---: | :---: |
-| ![JS 插件商店](docs/screenshots/plugins_store.png) | ![已安装 JS 插件](docs/screenshots/plugins_installed.png) |
-
-| 曲库（拖拽文件夹导入 · JS 插件刮削 · 快捷筛选） | 设置（高对比主题预设 · Gapless · ReplayGain） |
-| :---: | :---: |
-| ![曲库](docs/screenshots/library.png) | ![设置](docs/screenshots/settings_scrolled.png) |
+> **纯本地 & 零内置音源核心 / Clean Core Guarantee**：Musicoly 出厂不内置任何第三方受版权保护的流媒体音源。所有在线解析、歌词增强、听歌上报与元信息刮削均通过独立、可审查的 **QuickJS `.js` 插件沙盒**按需加载，让宿主核心保持纯净、透明与可扩展。
 
 ---
 
@@ -70,12 +57,13 @@
 
 | 维度 | 核心亮点 |
 | :--- | :--- |
-| **🧩 多生态 JS 插件引擎** | 基于 [`flutter_js`](https://pub.dev/packages/flutter_js) **QuickJS 沙盒**（[`pyro_js_plugin_core`](packages/music_source/pyro_js_plugin_core)），原生兼容 **Spotube JS / LX Music（洛雪 `.js`）/ MusicFree（`.js`）/ Pyro JS** 插件规范，同时保留对旧版 **`.ht`（Hetu Script）** 插件的兼容支持。 |
-| **🔎 跨平台聚合搜索与自动换源** | 支持多音源并行搜索、基于规范指纹的自动去重与结果聚合；当主音源播放失败或失效时，智能中枢自动切换备用音源无缝续播。 |
-| **🔌 插件化 Scrobbler 与刮削体系** | **Last.fm**、**ListenBrainz**、**Discord RPC**、**MusicBrainz / CoverArt** 刮削及 **LRCLIB** 歌词均由外部 JS 插件驱动，宿主核心零硬编码耦合；OS 原生系统媒体控制（SMTC / MPRIS / MediaStyle / NowPlaying）内置直通。 |
-| **📺 全平台 + Android TV 遥控体验** | 一套代码覆盖 **Android / Windows / Linux / iOS / Android TV**；针对大屏电视设备提供完整的 **方向键焦点导航**（D-Pad Focus），同时具备自适应 `NavigationRail` / 底部栏与车载模式（`CarModeView`）。 |
-| **🗂️ 本地曲库 + 远程挂载 + 云端同步** | 并发扫描本地无损音频（`flac`、`mp3`、`m4a`、`wav`、`ogg`、`opus`、`alac`、`ape`、`dsf`），支持 **WebDAV / Navidrome / Subsonic** 远程挂载、**GitHub Gist & Gitee** 云端歌单同步、内置标签编辑器与目录封面回退（`cover.jpg` / `Folder.jpg`），以及 **智能播放列表规则引擎** 与 M3U / CSV / JSON 导入导出。 |
-| **🎨 高美学视觉与专业级播放** | 内置 **8 套动态歌词舞台**（极光 / 黑胶 / 霓虹 / 极简 / 落日 / 赛博 / 森屿 / 丝绒）、**LRC / VTT / TTML (AMLL) / QRC / YRC / KRC** 多格式与逐字歌词渲染、毛玻璃桌面底栏与悬浮歌词窗、右侧停靠队列 / 歌词抽屉；音频引擎支持 **10 段 EQ**、**ReplayGain**、**变速变调（0.5x–3.0x）**、**Gapless** 无缝播放、**Crossfade** 淡入淡出，并内置 **24 小时听歌统计回顾看板**。 |
+| **🎧 本地无损 & 远程曲库** | 并发扫描本地无损音频（`flac`、`mp3`、`m4a`、`wav`、`ogg`、`opus`、`alac`、`ape`、`dsf`），支持 **WebDAV / Navidrome / Subsonic** 远程挂载、**GitHub Gist & Gitee** 云端歌单同步、内置标签编辑器与目录封面回退（`cover.jpg` / `Folder.jpg`），以及智能播放列表规则引擎与 M3U / CSV / JSON 导入导出。 |
+| **🧩 多生态 QuickJS 插件沙盒** | 基于 [`flutter_js`](https://pub.dev/packages/flutter_js) **QuickJS 沙盒**（[`pyro_js_plugin_core`](packages/music_source/pyro_js_plugin_core)），原生兼容 **Spotube JS / LX Music（洛雪 `.js`）/ MusicFree（`.js`）/ Pyro JS** 插件规范，同时保留旧版 **`.ht`（Hetu Script）** 插件兼容支持；所有插件均可独立审查、热插拔与卸载。 |
+| **🔎 聚合搜索与自动换源** | 支持多音源并行搜索、基于规范指纹的自动去重与结果聚合；当主音源播放失败或失效时，智能中枢自动切换备用音源无缝续播。 |
+| **📺 全平台 + Android TV 遥控** | 一套代码覆盖 **Android / Android TV / Windows / Linux / iOS**；针对大屏电视设备提供完整的 **方向键焦点导航**（D-Pad Focus），同时具备自适应 `NavigationRail` / 底部栏与车载模式（`CarModeView`），并直通 OS 原生媒体控制（SMTC / MPRIS / MediaStyle / NowPlaying）。 |
+| **🎵 专业播放与多格式歌词** | 音频引擎支持 **10 段 EQ**、**ReplayGain**、**变速变调（0.5x–3.0x）**、**Gapless** 无缝播放、**Crossfade** 淡入淡出；歌词引擎支持 **LRC / VTT / TTML (AMLL) / QRC / YRC / KRC** 多格式与逐字歌词渲染、悬浮歌词窗及 **8 套动态歌词舞台**（极光 / 黑胶 / 霓虹 / 极简 / 落日 / 赛博 / 森屿 / 丝绒）。 |
+| **🔌 插件化 Scrobbler 与刮削** | **Last.fm**、**ListenBrainz**、**Discord RPC**、**MusicBrainz / CoverArt** 刮削及 **LRCLIB** 歌词均由外部 JS 插件驱动，宿主核心零硬编码耦合。 |
+| **🧾 分享画报与听歌统计** | 内置 **24 小时听歌统计回顾看板**，支持一键导出热敏听歌小票、黑胶唱片画报与听歌人格测试卡（3x 高清 PNG）。 |
 
 ---
 
@@ -91,6 +79,41 @@
 | **iOS (Unsigned)** | `musicoly-ios-unsigned.ipa` | 未签名 IPA，需使用自签工具（如 AltStore / Sideloadly）安装 |
 
 > **Android 覆盖安装提示**：如果从旧版本或不同签名来源（例如本地调试包与 CI Release 包）升级安装时提示「签名不一致 / 无法安装」，请先卸载旧版本（建议提前在应用内导出歌单备份），再安装最新 APK。
+
+---
+
+## ☕ 赞助支持 / Sponsor
+
+Musicoly 始终坚持**免费、开源、纯净无内置音源**。你的赞助将直接用于：
+
+1. **Apple App Store 开发者年费与签名上架**（让 iOS 用户无需通过 AltStore / Sideloadly 侧载未签名 IPA）；
+2. **Google Play 开发者账号与合规上架**（让 Android / Android TV 用户获得自动更新与商店分发）；
+3. **持续维护多平台 CI 构建与纯净版发行**（Android / TV / Windows / Linux / iOS）。
+
+> **Sponsoring clean-core store distribution**: Sponsorship directly funds Apple Developer Program and Google Play publishing fees so we can ship the clean, zero-built-in-source edition of Musicoly directly on the App Store and Google Play.  
+> 如需了解赞助方式或参与支持，欢迎前往仓库 [**GitHub Issues**](https://github.com/choicenew/musicoly/issues) 联系维护者（或在项目后续开通 GitHub Sponsors 后支持）。
+
+---
+
+## 🖼️ 界面预览
+
+以下为 Linux Release 实机截图（位于 [`docs/screenshots/`](docs/screenshots/)）：
+
+| 首页（和纸触感 · 翻滚数字 · 小票/画报入口） | 曲库（拖拽导入 · JS 插件刮削 · 快捷筛选） |
+| :---: | :---: |
+| ![首页](docs/screenshots/home.png) | ![曲库](docs/screenshots/library.png) |
+
+| JS 插件中心与第三方商店（QuickJS · 订阅源） | JS 插件已安装（GitHub 拉取 → QuickJS 运行） |
+| :---: | :---: |
+| ![JS 插件商店](docs/screenshots/plugins_store.png) | ![已安装 JS 插件](docs/screenshots/plugins_installed.png) |
+
+| 音乐画报工坊 · 热敏听歌小票（3x 高清 PNG） | 黑胶唱片画报（唱片纹理 · 策展排版） |
+| :---: | :---: |
+| ![听歌小票](docs/screenshots/share_receipt.png) | ![黑胶画报](docs/screenshots/share_vinyl.png) |
+
+| 听歌人格测试卡（稀有度徽章 · 情绪维度） | 设置（主题预设 · Gapless · ReplayGain） |
+| :---: | :---: |
+| ![听歌人格](docs/screenshots/share_persona.png) | ![设置](docs/screenshots/settings_scrolled.png) |
 
 ---
 
@@ -131,9 +154,11 @@
 
 ---
 
-## 🏗️ 架构概览
+## 🏗️ 架构与双层 `packages/` 目录说明
 
-Musicoly 采用严格的 **Protocol – Hub – Driver – Connector – UI** 模块化分层架构，所有核心子域（`music_source`、`audio_player`、`scrobbler`、`lyric`、`storage_backup`、`player_effects`、`tag_editor`、`theme_aesthetic`、`visual_stage`、`desktop_kit`、`sponsor_block`）均保持契约解耦：
+### 分层架构
+
+Musicoly 采用严格的 **Protocol – Hub – Driver – Connector – UI** 模块化分层架构：
 
 ```mermaid
 flowchart TB
@@ -157,6 +182,15 @@ flowchart TB
     Hub --> Hetu
     Hub --> Lyric
 ```
+
+### 两层 `packages/` 的区别
+
+在 **choicenew** 生态中存在两个职责不同的 `packages/` 目录，请勿混淆：
+
+| 目录 | 定位与职责 | 代表内容 |
+| :--- | :--- | :--- |
+| **[`musicoly/packages/`](packages/README.md)**<br>（本仓库内部） | **Musicoly 音乐领域微包**：围绕播放器业务域拆分，每个域按 `protocol / hub / driver / connector / ui` 五层组织。 | `audio_player`、`desktop_kit`、`lyric`、`music_source`（含 `pyro_js_plugin_core` / `pyro_lx_music_driver` / `pyro_music_free_driver` / `pyro_spotube_driver` / `pyro_source_match`）、`player_effects`、`scrobbler`、`sponsor_block`、`storage_backup`、`tag_editor`、`theme_aesthetic`、`visual_stage` |
+| **[`choicenew/packages`](https://github.com/choicenew/packages)**<br>（顶层共享生态仓库） | **跨应用共享微包生态**：面向多款应用复用的底层基础设施、媒体模型、通用源协议、插件运行时、同步、AI 与渲染能力。 | `core`、`media`、`source`、`sync`、`clouddrive`、`render`、`viewers`、`wallpaper`、`sample_plugins_js` 等 |
 
 ---
 

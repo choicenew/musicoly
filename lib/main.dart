@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pyro_music/features/settings/providers/user_preferences_provider.dart';
 import 'package:pyro_music/generated/app_localizations.dart';
 import 'package:pyro_music/features/theme/providers/dynamic_theme_provider.dart';
+import 'package:pyro_music/core/design/musicoly_theme.dart';
+import 'package:pyro_music/core/design/tactile_widgets.dart';
 import 'package:pyro_music/core/router/router.dart';
 import 'package:pyro_music/core/database/isar/entities/index.dart';
 import 'package:pyro_music/core/init/service_initializer.dart';
@@ -78,7 +80,7 @@ void main() async {
       runApp(
         MaterialApp(
           home: Scaffold(
-            backgroundColor: const Color(0xFF0F172A),
+            backgroundColor: TactilePalette.obsidianDark,
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -172,19 +174,13 @@ class PyroMusicApp extends ConsumerWidget {
         final seedColor = dynamicColor ?? prefs.accentColor;
 
         return MaterialApp.router(
-          title: 'Pyro Music',
+          title: 'Musicoly',
           scrollBehavior: BouncyScrollBehavior(),
           themeMode: prefs.themeMode,
-          theme: ThemeData(
-            useMaterial3: true,
-            colorSchemeSeed: seedColor,
-            brightness: Brightness.light,
-          ),
-          darkTheme: ThemeData(
-            useMaterial3: true,
-            colorSchemeSeed: seedColor,
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: prefs.amoledDark ? Colors.black : null,
+          theme: MusicolyTheme.light(seedColor: seedColor),
+          darkTheme: MusicolyTheme.dark(
+            seedColor: seedColor,
+            amoledDark: prefs.amoledDark,
           ),
           supportedLocales: AppLocalizations.supportedLocales,
           locale: prefs.locale,
@@ -195,10 +191,14 @@ class PyroMusicApp extends ConsumerWidget {
           },
         );
       },
-      loading: () => const MaterialApp(
-        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => MaterialApp(
+        theme: MusicolyTheme.light(),
+        darkTheme: MusicolyTheme.dark(),
+        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       error: (e, st) => MaterialApp(
+        theme: MusicolyTheme.light(),
+        darkTheme: MusicolyTheme.dark(),
         home: Scaffold(body: Center(child: Text('Error: $e'))),
       ),
     );

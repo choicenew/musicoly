@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pyro_music/core/design/tactile_widgets.dart';
 import 'package:pyro_music/core/models/home_section_model.dart';
 import 'package:pyro_music/generated/app_localizations.dart';
 import 'ad_banner_section.dart';
@@ -46,17 +47,20 @@ class HomeSectionRenderer extends StatelessWidget {
 
   Widget _buildQuickActions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         _QuickActionCard(
-          icon: Icons.folder,
+          icon: Icons.folder_rounded,
           label: l10n.local_music,
+          accent: colorScheme.secondary,
           onTap: () => context.go('/local-music'),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 14),
         _QuickActionCard(
-          icon: Icons.favorite,
+          icon: Icons.favorite_rounded,
           label: l10n.favorites,
+          accent: colorScheme.primary,
           onTap: () => context.go('/favorites'),
         ),
       ],
@@ -71,6 +75,9 @@ class HomeSectionRenderer extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.18),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,38 +107,50 @@ class HomeSectionRenderer extends StatelessWidget {
 class _QuickActionCard extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color accent;
   final VoidCallback onTap;
 
   const _QuickActionCard({
     required this.icon,
     required this.label,
+    required this.accent,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Expanded(
-      child: InkWell(
+      child: TactilePressSurface(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, size: 32, color: theme.colorScheme.primary),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                style: theme.textTheme.labelLarge,
-                textAlign: TextAlign.center,
+        borderRadius: BorderRadius.circular(16),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: isDark ? 0.18 : 0.12),
+                borderRadius: BorderRadius.circular(11),
               ),
-            ],
-          ),
+              child: Icon(icon, size: 20, color: accent),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

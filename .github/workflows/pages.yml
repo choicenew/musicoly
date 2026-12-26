@@ -3,7 +3,7 @@ name: Deploy Pages
 on:
   push:
     branches: [ main ]
-    paths: [ 'site/**', 'docs/screenshots/**', '.github/workflows/pages.yml' ]
+    paths: [ 'site/**', 'docs/screenshots/**', 'assets/pyro_music-logo.png', 'assets/pyro_music-hero-banner.png', '.github/workflows/pages.yml' ]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p site/screenshots && cp docs/screenshots/*.png site/screenshots/
+      - name: Copy media and brand assets into site/
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir -p site/screenshots site/assets
+          for ext in png gif mp4 webm; do
+            files=(docs/screenshots/*."$ext")
+            if [ "${#files[@]}" -gt 0 ]; then
+              cp "${files[@]}" site/screenshots/
+            fi
+          done
+          cp assets/pyro_music-logo.png site/assets/pyro_music-logo.png
+          if [ -f assets/pyro_music-hero-banner.png ]; then
+            cp assets/pyro_music-hero-banner.png site/assets/pyro_music-hero-banner.png
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

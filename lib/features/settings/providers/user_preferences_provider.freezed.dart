@@ -227,7 +227,7 @@ return $default(_that.themeMode,_that.amoledDark,_that.albumColorSync,_that.acce
 
 
 class _UserPreferencesState extends UserPreferencesState {
-  const _UserPreferencesState({this.themeMode = ThemeMode.system, this.amoledDark = false, this.albumColorSync = true, this.accentColorValue = 0xFF2196F3, this.timeZone, this.use24HourFormat = false, this.audioQuality = 'high', this.volumeNormalization = true, this.skipSilence = false, this.crossfadeDuration = 0, this.localeCode, this.autoStart = false, this.minimizeToTray = true, this.mediaKeyControl = true, this.systemNotifications = true,  Map<String, bool> scrobblerEnabledStates = const {}}): _scrobblerEnabledStates = scrobblerEnabledStates,super._();
+  const _UserPreferencesState({this.themeMode = ThemeMode.system, this.amoledDark = false, this.albumColorSync = true, this.accentColorValue = 0xFFC84B31, this.timeZone, this.use24HourFormat = false, this.audioQuality = 'high', this.volumeNormalization = true, this.skipSilence = false, this.crossfadeDuration = 0, this.localeCode, this.autoStart = false, this.minimizeToTray = true, this.mediaKeyControl = true, this.systemNotifications = true,  Map<String, bool> scrobblerEnabledStates = const {}}): _scrobblerEnabledStates = scrobblerEnabledStates,super._();
   
 
 @override@JsonKey() final  ThemeMode themeMode;

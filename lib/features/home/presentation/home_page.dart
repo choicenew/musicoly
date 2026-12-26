@@ -169,7 +169,7 @@ class _ViralStudioStrip extends StatelessWidget {
         stat: 86.5,
         suffix: 'h',
         icon: Icons.widgets_rounded,
-        accent: Color(0xFF4F5D75),
+        accent: Color(0xFF5C5346),
       ),
     ];
 

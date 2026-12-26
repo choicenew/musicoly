@@ -83,6 +83,18 @@ class HomeHeader extends StatelessWidget {
                 onPressed: () => context.go('/plugins'),
                 icon: const Icon(Icons.storefront_outlined, size: 18),
                 label: const Text('JS 插件商店'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: isDark
+                      ? TactilePalette.obsidianInkDark.withValues(alpha: 0.08)
+                      : TactilePalette.washiLight,
+                  foregroundColor: ink,
+                  side: BorderSide(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : const Color(0xFFD5CCB8),
+                    width: 1,
+                  ),
+                ),
               ),
             ],
           ),

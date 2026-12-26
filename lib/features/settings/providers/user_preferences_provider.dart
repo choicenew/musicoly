@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:pyro_music/core/design/tactile_widgets.dart';
 import 'package:pyro_music/core/services/service_registry.dart';
 import 'package:pyro_music/core/services/desktop_service.dart';
 
@@ -16,7 +17,7 @@ abstract class UserPreferencesState with _$UserPreferencesState {
     @Default(ThemeMode.system) ThemeMode themeMode,
     @Default(false) bool amoledDark,
     @Default(true) bool albumColorSync,
-    @Default(0xFF2196F3) int accentColorValue, // Store as int
+    @Default(0xFFC84B31) int accentColorValue, // Vermilion seal default
     String? timeZone,
     @Default(false) bool use24HourFormat,
     @Default('high') String audioQuality,
@@ -49,7 +50,8 @@ class UserPreferences extends _$UserPreferences {
     final themeModeIndex = prefs.getInt('themeMode') ?? 0;
     final amoledDark = prefs.getBool('amoledDark') ?? false;
     final albumColorSync = prefs.getBool('albumColorSync') ?? true;
-    final accentColorValue = prefs.getInt('accentColor') ?? Colors.blue.toARGB32();
+    final accentColorValue =
+        prefs.getInt('accentColor') ?? TactilePalette.vermilion.toARGB32();
     final timeZone =
         prefs.getString('timeZone') ?? await FlutterTimezone.getLocalTimezone();
     final use24HourFormat = prefs.getBool('use24HourFormat') ?? false;
