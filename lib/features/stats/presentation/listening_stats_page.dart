@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// 听歌数据统计分析页面 (Listening Statistics & Analytics)
 class ListeningStatsPage extends ConsumerWidget {
@@ -14,6 +15,16 @@ class ListeningStatsPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('听歌统计与分析'),
         centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: FilledButton.tonalIcon(
+              onPressed: () => context.go('/share-studio?template=recap'),
+              icon: const Icon(Icons.auto_awesome_rounded, size: 17),
+              label: const Text('生成画报'),
+            ),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),

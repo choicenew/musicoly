@@ -1,92 +1,97 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pyro_music/generated/app_localizations.dart';
+import 'package:pyro_music/core/design/tactile_widgets.dart';
 
-/// Polished hero greeting header inspired by YesPlayMusic / Feishin.
+/// Polished tactile hero greeting header inspired by 2027 warm washi & micro-skeuomorphic craft.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
-    final greeting = _getGreeting(l10n);
     final isDark = theme.brightness == Brightness.dark;
+    final greeting = _getGreeting();
+    final ink = TactilePalette.ink(theme.brightness);
+    final muted = TactilePalette.muted(theme.brightness);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [
-                  cs.primaryContainer.withValues(alpha: 0.45),
-                  cs.surfaceContainerLow,
-                ]
-              : [
-                  cs.primaryContainer.withValues(alpha: 0.55),
-                  cs.surfaceContainerLowest,
-                ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: isDark ? 0.25 : 0.16),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [cs.primary, cs.secondary],
+    return TactilePressSurface(
+      borderRadius: BorderRadius.circular(20),
+      enableHaptics: false,
+      child: WashiPaperBackground(
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? TactilePalette.vermilion.withValues(alpha: 0.9)
+                      : TactilePalette.vermilion,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: TactilePalette.vermilion.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.graphic_eq_rounded,
+                  color: Colors.white,
+                  size: 25,
+                ),
               ),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(
-              Icons.graphic_eq_rounded,
-              color: Colors.white,
-              size: 26,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  greeting,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      greeting,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '本地无损曲库 · 和纸触感 · JS 插件生态已就绪',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: muted,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  '本地曲库与 JS 插件生态已就绪',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
+              ),
+              const SizedBox(width: 10),
+              FilledButton.icon(
+                onPressed: () => context.go('/share-studio?template=receipt'),
+                icon: const Icon(Icons.receipt_long_rounded, size: 17),
+                label: const Text('小票/画报'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: TactilePalette.vermilion,
+                  foregroundColor: Colors.white,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.tonalIcon(
+                onPressed: () => context.go('/plugins'),
+                icon: const Icon(Icons.storefront_outlined, size: 18),
+                label: const Text('JS 插件商店'),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          FilledButton.tonalIcon(
-            onPressed: () => context.go('/plugins'),
-            icon: const Icon(Icons.storefront_outlined, size: 18),
-            label: const Text('JS 插件商店'),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  String _getGreeting(AppLocalizations l10n) {
+  String _getGreeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) {
       return '早上好';
@@ -97,3 +102,4 @@ class HomeHeader extends StatelessWidget {
     }
   }
 }
+

@@ -18,6 +18,8 @@ import 'package:pyro_music/features/search/presentation/search_page.dart';
 import 'package:pyro_music/features/settings/presentation/settings_page.dart';
 import 'package:pyro_music/features/settings/presentation/cache_settings_page.dart';
 import 'package:pyro_music/features/stats/presentation/listening_stats_page.dart';
+import 'package:pyro_music/features/viral_share/models/share_card_models.dart';
+import 'package:pyro_music/features/viral_share/presentation/viral_share_studio_page.dart';
 import 'package:pyro_music/presentation/widgets/layout/main_layout.dart';
 
 final JsPluginEngineService _jsPluginEngine = JsPluginEngineService();
@@ -177,6 +179,14 @@ final router = GoRouter(
             GoRoute(
               path: 'backup-restore',
               builder: (context, state) => const BackupRestorePageUI(),
+            ),
+            GoRoute(
+              path: 'share-studio',
+              builder: (context, state) => ViralShareStudioPage(
+                initialTemplate: ShareCardTemplate.fromId(
+                  state.uri.queryParameters['template'],
+                ),
+              ),
             ),
           ],
         ),

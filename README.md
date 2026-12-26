@@ -46,17 +46,21 @@
 
 ## 🖼️ 实机界面预览（Linux Release 实测截图）
 
-| 首页（渐变 Hero · 黑胶封面 · 歌单卡片） | JS 插件中心与第三方商店（QuickJS · 订阅源） |
+| 首页（和纸触感 · 翻滚数字 · 小票/画报入口） | 音乐画报工坊 · 热敏听歌小票（3x 高清 PNG 导出） |
 | :---: | :---: |
-| ![首页](docs/screenshots/home.png) | ![JS 插件商店](docs/screenshots/plugins_store.png) |
+| ![首页](docs/screenshots/home.png) | ![听歌小票](docs/screenshots/share_receipt.png) |
 
-| 曲库（拖拽文件夹导入 · JS 插件刮削 · 快捷筛选） | JS 插件实测已安装（GitHub 拉取 → QuickJS 运行） |
+| 黑胶唱片画报（唱片纹理 · 策展排版） | 听歌人格测试卡（稀有度徽章 · 情绪维度） |
 | :---: | :---: |
-| ![曲库](docs/screenshots/library.png) | ![已安装 JS 插件](docs/screenshots/plugins_installed.png) |
+| ![黑胶画报](docs/screenshots/share_vinyl.png) | ![听歌人格](docs/screenshots/share_persona.png) |
 
-| 设置（高对比主题预设 · Gapless · ReplayGain） | |
+| JS 插件中心与第三方商店（QuickJS · 订阅源） | JS 插件实测已安装（GitHub 拉取 → QuickJS 运行） |
 | :---: | :---: |
-| ![设置](docs/screenshots/settings_scrolled.png) | |
+| ![JS 插件商店](docs/screenshots/plugins_store.png) | ![已安装 JS 插件](docs/screenshots/plugins_installed.png) |
+
+| 曲库（拖拽文件夹导入 · JS 插件刮削 · 快捷筛选） | 设置（高对比主题预设 · Gapless · ReplayGain） |
+| :---: | :---: |
+| ![曲库](docs/screenshots/library.png) | ![设置](docs/screenshots/settings_scrolled.png) |
 
 ---
 
