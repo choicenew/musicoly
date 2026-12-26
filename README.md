@@ -4,9 +4,11 @@
 
 # Musicoly
 
-**跨平台、高美学、全插件化的下一代 Hi-Fi 本地与自托管音乐播放器**
+**好音乐，有温度。**
 
-*A cross-platform, high-aesthetic, plugin-driven Hi-Fi local & self-hosted music player built with Flutter and QuickJS (`flutter_js`).*
+开源跨平台音乐播放器 · 和纸质感 · 逐字歌词 · 插件自由扩展 · 一键生成听歌小票与黑胶画报
+
+🌐 **[官网 choicenew.github.io/musicoly](https://choicenew.github.io/musicoly/)** · 📦 **[下载最新版](https://github.com/choicenew/musicoly/releases/latest)**
 
 <p>
   <a href="https://github.com/choicenew/musicoly/releases/latest">
