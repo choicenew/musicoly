@@ -3,101 +3,339 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Musicoly · 好音乐，有温度</title>
-<meta name="description" content="Musicoly：开源跨平台音乐播放器。和纸质感界面、逐字歌词、JS 插件生态、一键生成听歌小票与黑胶画报。Windows / Linux / Android / iOS。">
+<title>Musicoly · All-in-One Modular Music Player</title>
+<meta name="description" content="Musicoly: Assemble your own music universe. Modular Flutter architecture, QuickJS multi-ecosystem plugins, washi tactile craft, and viral music cards.">
 <style>
-:root{--paper:#F6F2E9;--card:#FDFBF6;--ink:#1F1D1A;--muted:#6B655B;--red:#C84B31;--line:rgba(31,29,26,.1)}
-@media (prefers-color-scheme:dark){:root{--paper:#151412;--card:#1E1C19;--ink:#F3EFE6;--muted:#A29B8E;--line:rgba(255,255,255,.09)}}
-*{box-sizing:border-box;margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-nav b{font-size:18px;letter-spacing:-.3px}
-nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-size:14px}
-.hero{text-align:center;padding:72px 0 40px}
-.logo{width:84px;height:84px;border-radius:22px;background:var(--red);display:inline-grid;place-items:center;color:#fff;font-size:40px;box-shadow:0 14px 34px rgba(200,75,49,.35)}
-h1{font-size:clamp(40px,7vw,72px);letter-spacing:-2px;line-height:1.08;margin:28px 0 14px}
-.sub{color:var(--muted);font-size:clamp(16px,2.2vw,20px)}
-.btns{margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn{padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--line);background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px rgba(0,0,0,.06);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+:root{
+  --bg:#F4EFE4;--card:#FCF9F2;--ink:#1E1B18;--muted:#686157;
+  --accent:#C84B31;--accent2:#3E7065;--brass:#B58A44;
+  --line:rgba(30,27,24,.10);--shadow:0 22px 60px rgba(30,27,24,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141311;--card:#1C1A17;--ink:#F2EDE2;--muted:#A1998C;
+    --accent:#E0664A;--accent2:#5E9B8D;--brass:#D6A656;
+    --line:rgba(255,255,255,.09);--shadow:0 26px 70px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:radial-gradient(circle at 12% 8%,rgba(200,75,49,.09),transparent 38%),
+             radial-gradient(circle at 88% 14%,rgba(62,112,101,.09),transparent 40%),
+             var(--bg);
+  color:var(--ink);
+  font:15.5px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","SF Pro Display","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* Topbar */
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px;letter-spacing:-.4px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 8px 20px rgba(200,75,49,.32)}
+.nav-links{display:flex;align-items:center;gap:20px;font-size:14px;color:var(--muted)}
+.nav-links a:hover{color:var(--ink)}
+.lang-btn{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:transform .18s ease,border-color .18s ease;
+}
+.lang-btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+
+/* Hero */
+.hero{padding:52px 0 42px;text-align:center}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);
+  font:700 12px/1 ui-monospace,SFMono-Regular,monospace;color:var(--accent);letter-spacing:.6px;
+}
+h1{font-size:clamp(36px,6.2vw,68px);line-height:1.08;letter-spacing:-1.8px;margin:22px 0 16px;font-weight:900}
+h1 .hl{color:var(--accent)}
+.lead{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(16px,2vw,19.5px)}
+.cta{margin-top:30px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 24px;border-radius:999px;font-weight:800;font-size:14.5px;
+  border:1px solid var(--line);background:var(--card);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.06);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+}
 .btn:hover{transform:translateY(-2px)}
-.btn.p{background:var(--red);color:#fff;border-color:transparent}
-.meta{margin-top:16px;color:var(--muted);font-size:13px}
-.shot{border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.14);width:100%;display:block}
-section{padding:72px 0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:center}
-.row.r{grid-template-columns:1.25fr 1fr}.row.r .t{order:2}
-h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;line-height:1.2;margin-bottom:14px}
-.t p{color:var(--muted);font-size:17px}
-.tag{display:inline-block;font:700 12px/1 ui-monospace,monospace;letter-spacing:1.5px;color:var(--red);margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:36px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
-.card h3{font-size:17px;margin-bottom:6px}.card p{color:var(--muted);font-size:14px}
-table{width:100%;border-collapse:collapse;margin-top:28px;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
-td,th{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
-footer{padding:48px 0;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line)}
-@media (max-width:820px){.row,.row.r{grid-template-columns:1fr}.row.r .t{order:0}}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 10px 26px rgba(200,75,49,.32)}
+.chips{margin-top:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.chips span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+
+.stage{margin-top:44px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;box-shadow:var(--shadow)}
+.stage img{width:100%;border-radius:14px;display:block}
+.caption{margin-top:10px;font-size:12.5px;color:var(--muted)}
+
+/* Sections */
+section{padding:76px 0;border-top:1px solid var(--line)}
+.sec-head{max-width:680px;margin-bottom:36px}
+.kicker{font:800 11.5px/1 ui-monospace,SFMono-Regular,monospace;letter-spacing:1.6px;color:var(--accent);text-transform:uppercase}
+h2{font-size:clamp(26px,3.8vw,40px);line-height:1.18;letter-spacing:-1px;margin:10px 0 12px;font-weight:900}
+.sec-head p{color:var(--muted);font-size:16px}
+
+/* Split showcase */
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:center}
+.split.flip{grid-template-columns:1.25fr 1fr}.split.flip .copy{order:2}
+.copy h3{font-size:clamp(22px,2.8vw,30px);letter-spacing:-.6px;margin:8px 0 10px}
+.copy p{color:var(--muted);font-size:15.5px}
+.shot{width:100%;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);display:block}
+
+/* Cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+}
+.card .ic{font-size:22px;margin-bottom:10px}
+.card h4{font-size:16px;margin-bottom:6px;font-weight:800}
+.card p{font-size:13.8px;color:var(--muted)}
+
+/* Package pills */
+.pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pkg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12.5px}
+.pkg b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:4px;font-family:inherit}
+.pkg span{color:var(--muted)}
+
+/* Table */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px}
+th{font-weight:800;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+
+/* Sponsor Banner */
+.sponsor{
+  background:linear-gradient(135deg,rgba(200,75,49,.11),rgba(181,138,68,.10));
+  border:1px solid rgba(200,75,49,.28);border-radius:22px;padding:34px;
+  display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;
+}
+.sponsor h3{font-size:22px;margin-bottom:6px}
+.sponsor p{color:var(--muted);max-width:640px;font-size:14.8px}
+
+footer{padding:44px 0 56px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px}
+@media (max-width:860px){.split,.split.flip{grid-template-columns:1fr}.split.flip .copy{order:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><b>Musicoly</b><div><a href="#features">特性</a><a href="#download">下载</a><a href="https://github.com/choicenew/musicoly">GitHub</a></div></nav>
+  <nav>
+    <a class="brand" href="#"><span class="mark">♪</span><span>Musicoly</span></a>
+    <div class="nav-links">
+      <a href="#demo" data-i18n="nav_demo">实机演示</a>
+      <a href="#studio" data-i18n="nav_studio">画报工坊</a>
+      <a href="#modules" data-i18n="nav_modules">模块化架构</a>
+      <a href="#download" data-i18n="nav_dl">下载</a>
+      <a href="https://github.com/choicenew/musicoly">GitHub</a>
+      <button class="lang-btn" id="langToggle" type="button">EN / 中文</button>
+    </div>
+  </nav>
 
-<header class="hero">
-<div class="logo">♪</div>
-<h1>好音乐，有温度。</h1>
-<p class="sub">开源跨平台音乐播放器 · 和纸质感 · 逐字歌词 · 插件自由扩展</p>
-<div class="btns">
-<a class="btn p" href="https://github.com/choicenew/musicoly/releases/latest">免费下载</a>
-<a class="btn" href="https://github.com/choicenew/musicoly">⭐ 在 GitHub 上 Star</a>
+  <header class="hero">
+    <span class="pill">OPEN SOURCE · MODULAR · QUICKJS</span>
+    <h1 data-i18n-html="hero_title">集百家之长，<br><span class="hl">自由拼装你的音乐宇宙。</span></h1>
+    <p class="lead" data-i18n="hero_sub">不止是一个播放器。Musicoly 将本地无损曲库、11 套可插拔功能微包、QuickJS 多生态插件、和纸微拟物手感与一键裂变画报融为一体。</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/choicenew/musicoly/releases/latest" data-i18n="cta_dl">免费下载最新版</a>
+      <a class="btn" href="https://github.com/choicenew/musicoly" data-i18n="cta_star">⭐ Star 支持项目</a>
+      <a class="btn" href="#sponsor" data-i18n="cta_sponsor">☕ 赞助上架商店</a>
+    </div>
+    <div class="chips">
+      <span>Windows</span><span>Linux</span><span>Android</span><span>iOS / iPadOS</span><span>Android TV</span><span>AGPL / MIT</span>
+    </div>
+    <div class="stage" id="demo">
+      <img src="screenshots/musicoly_demo.gif" alt="Musicoly Live Demo GIF">
+    </div>
+    <p class="caption" data-i18n="demo_cap">Linux Release 实机录制：首页和纸触感 → 黑胶画报 → 听歌人格 → 听歌小票 → QuickJS 插件商店</p>
+  </header>
+
+  <section id="studio">
+    <div class="sec-head">
+      <span class="kicker">SOCIAL-NATIVE CRAFT</span>
+      <h2 data-i18n="sec1_title">用完忍不住晒出去的音乐画报</h2>
+      <p data-i18n="sec1_sub">内置 5 套策展模板与 4 种纸张质感（和纸暖白 / 黑胶曜石 / 青瓷薄雾 / 朱砂印泥），一键导出 3x 高清 PNG 并自动生成小红书 / X / Instagram 配文。</p>
+    </div>
+
+    <div class="split" style="margin-bottom:64px">
+      <div class="copy">
+        <span class="kicker">01 · RECEIPT</span>
+        <h3 data-i18n="s1_h">热敏听歌小票</h3>
+        <p data-i18n="s1_p">锯齿撕纸边、等宽曲目账单、LOSSLESS 朱砂印章与条形码。把你最近单曲循环的品味打印成一张值得分享的收据。</p>
+      </div>
+      <img class="shot" src="screenshots/share_receipt.png" alt="Music Receipt">
+    </div>
+
+    <div class="split flip" style="margin-bottom:64px">
+      <div class="copy">
+        <span class="kicker">02 · VINYL POSTER</span>
+        <h3 data-i18n="s2_h">黑胶唱片画报</h3>
+        <p data-i18n="s2_p">同心唱片纹理、单向顶光光泽、策展编号与精选歌词引言，让每一首循环单曲都像唱片店的限量海报。</p>
+      </div>
+      <img class="shot" src="screenshots/share_vinyl.png" alt="Vinyl Poster">
+    </div>
+
+    <div class="split">
+      <div class="copy">
+        <span class="kicker">03 · PERSONA</span>
+        <h3 data-i18n="s3_h">听歌人格测试卡</h3>
+        <p data-i18n="s3_p">四维听觉特征条（夜行沉浸度、音质洁癖值、小众挖掘力、情绪共振指数）与稀有度徽章，自带情绪共鸣与社媒裂变力。</p>
+      </div>
+      <img class="shot" src="screenshots/share_persona.png" alt="Music Persona">
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="kicker">PLUGIN ECOSYSTEM</span>
+      <h2 data-i18n="sec2_title">一个引擎，连接多个插件生态</h2>
+      <p data-i18n="sec2_sub">基于真实 QuickJS (flutter_js) 沙盒，支持订阅第三方插件仓库 JSON，自由安装音源、歌词、刮削、听歌上报、电台与播客插件。</p>
+    </div>
+    <div class="split flip">
+      <div class="copy">
+        <h3 data-i18n="pl_h">拖拽导入 · 插件刮削 · 实测运行</h3>
+        <p data-i18n="pl_p">本地无损曲库支持直接拖入文件夹或 FLAC / MP3 / M4A / WAV / OGG / OPUS；通过插件按需调用 MusicBrainz、LRCLIB、Last.fm、ListenBrainz 与 Discord RPC。</p>
+        <div class="chips" style="justify-content:flex-start;margin-top:18px">
+          <span>LX Music .js</span><span>MusicFree .js</span><span>Spotube JS</span><span>Pyro JS</span>
+        </div>
+      </div>
+      <img class="shot" src="screenshots/plugins_store.png" alt="Plugin Store">
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="sec-head">
+      <span class="kicker">MODULAR PACKAGES</span>
+      <h2 data-i18n="sec3_title">积木式微包架构：想加什么就插什么</h2>
+      <p data-i18n="sec3_sub">Musicoly 的核心能力拆分为独立微包（protocol / driver / hub / connector / ui），与顶层通用 package 生态解耦，任何新能力都能像乐高一样按需装配。</p>
+    </div>
+    <div class="pkg-grid">
+      <div class="pkg"><b>audio_player</b><span>mpv / gapless / crossfade</span></div>
+      <div class="pkg"><b>music_source</b><span>QuickJS / multi-source</span></div>
+      <div class="pkg"><b>lyric</b><span>LRC / TTML / word-sync</span></div>
+      <div class="pkg"><b>visual_stage</b><span>dynamic lyric stage</span></div>
+      <div class="pkg"><b>player_effects</b><span>10-band EQ / ReplayGain</span></div>
+      <div class="pkg"><b>theme_aesthetic</b><span>washi / obsidian / tokens</span></div>
+      <div class="pkg"><b>tag_editor</b><span>metadata & cover editor</span></div>
+      <div class="pkg"><b>scrobbler</b><span>Last.fm / ListenBrainz</span></div>
+      <div class="pkg"><b>storage_backup</b><span>WebDAV / Gist / local</span></div>
+      <div class="pkg"><b>desktop_kit</b><span>floating lyrics / mini</span></div>
+      <div class="pkg"><b>sponsor_block</b><span>stream rule extension</span></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="sec-head">
+      <span class="kicker">GET MUSICOLY</span>
+      <h2 data-i18n="dl_title">全平台下载</h2>
+      <p data-i18n="dl_sub">由 GitHub Actions 自动构建并发布至 Releases。</p>
+    </div>
+    <table>
+      <tr><th data-i18n="th_plat">平台</th><th data-i18n="th_fmt">产物格式</th><th data-i18n="th_note">说明</th></tr>
+      <tr><td>Windows x64</td><td>zip</td><td data-i18n="n_win">免安装解压即用（内置 VC++ 运行库）</td></tr>
+      <tr><td>Linux x64</td><td>tar.gz</td><td data-i18n="n_lin">支持拖拽导入与实机运行</td></tr>
+      <tr><td>Android / TV</td><td>APK</td><td data-i18n="n_and">手机 / 平板 / 电视遥控适配</td></tr>
+      <tr><td>iOS / iPadOS</td><td>unsigned IPA</td><td data-i18n="n_ios">支持 AltStore / SideStore 侧载</td></tr>
+    </table>
+    <div class="cta" style="justify-content:flex-start;margin-top:24px">
+      <a class="btn primary" href="https://github.com/choicenew/musicoly/releases/latest" data-i18n="cta_rel">前往 GitHub Releases</a>
+    </div>
+  </section>
+
+  <section id="sponsor">
+    <div class="sponsor">
+      <div>
+        <h3 data-i18n="sp_title">赞助支持 · 助力上架应用商店</h3>
+        <p data-i18n="sp_p">Musicoly 永久开源免费。如果有人愿意赞助开发者账号与签名费用，我们将把洁净本地播放器版本正式上架 App Store 与 Google Play，让更多用户一键安装、零门槛体验。</p>
+      </div>
+      <a class="btn primary" href="https://github.com/choicenew/musicoly" data-i18n="sp_btn">前往 GitHub 支持 / Star</a>
+    </div>
+  </section>
 </div>
-<p class="meta">Windows · Linux · Android · iOS · 开源免费</p>
-<div style="margin-top:56px"><img class="shot" src="screenshots/home.png" alt="Musicoly 首页"></div>
-</header>
 
-<section id="features"><div class="row">
-<div class="t"><span class="tag">SHARE</span><h2>听完的歌，<br>打印成一张小票。</h2><p>热敏撕纸边、朱砂印章、条形码。一键导出 3 倍高清图片，配好小红书 / X / Instagram 文案，发出去就是社交货币。</p></div>
-<img class="shot" src="screenshots/share_receipt.png" alt="听歌小票">
-</div></section>
+<footer>
+  <p>Musicoly (package: <code>pyro_music</code>) · <a href="https://github.com/choicenew/musicoly">GitHub</a> · <a href="https://github.com/choicenew/musicoly/releases">Releases</a></p>
+</footer>
 
-<section><div class="row r">
-<div class="t"><span class="tag">VINYL</span><h2>每首单曲循环，<br>都是一张黑胶。</h2><p>同心唱片纹理与单向顶光，配上你最爱的那句歌词，像唱片店里的一张策展海报。</p></div>
-<img class="shot" src="screenshots/share_vinyl.png" alt="黑胶画报">
-</div></section>
+<script>
+const I18N = {
+  zh: {
+    nav_demo: '实机演示', nav_studio: '画报工坊', nav_modules: '模块化架构', nav_dl: '下载',
+    hero_title: '集百家之长，<br><span class="hl">自由拼装你的音乐宇宙。</span>',
+    hero_sub: '不止是一个播放器。Musicoly 将本地无损曲库、11 套可插拔功能微包、QuickJS 多生态插件、和纸微拟物手感与一键裂变画报融为一体。',
+    cta_dl: '免费下载最新版', cta_star: '⭐ Star 支持项目', cta_sponsor: '☕ 赞助上架商店',
+    demo_cap: 'Linux Release 实机录制：首页和纸触感 → 黑胶画报 → 听歌人格 → 听歌小票 → QuickJS 插件商店',
+    sec1_title: '用完忍不住晒出去的音乐画报',
+    sec1_sub: '内置 5 套策展模板与 4 种纸张质感（和纸暖白 / 黑胶曜石 / 青瓷薄雾 / 朱砂印泥），一键导出 3x 高清 PNG 并自动生成小红书 / X / Instagram 配文。',
+    s1_h: '热敏听歌小票', s1_p: '锯齿撕纸边、等宽曲目账单、LOSSLESS 朱砂印章与条形码。把你最近单曲循环的品味打印成一张值得分享的收据。',
+    s2_h: '黑胶唱片画报', s2_p: '同心唱片纹理、单向顶光光泽、策展编号与精选歌词引言，让每一首循环单曲都像唱片店的限量海报。',
+    s3_h: '听歌人格测试卡', s3_p: '四维听觉特征条（夜行沉浸度、音质洁癖值、小众挖掘力、情绪共振指数）与稀有度徽章，自带情绪共鸣与社媒裂变力。',
+    sec2_title: '一个引擎，连接多个插件生态',
+    sec2_sub: '基于真实 QuickJS (flutter_js) 沙盒，支持订阅第三方插件仓库 JSON，自由安装音源、歌词、刮削、听歌上报、电台与播客插件。',
+    pl_h: '拖拽导入 · 插件刮削 · 实测运行',
+    pl_p: '本地无损曲库支持直接拖入文件夹或 FLAC / MP3 / M4A / WAV / OGG / OPUS；通过插件按需调用 MusicBrainz、LRCLIB、Last.fm、ListenBrainz 与 Discord RPC。',
+    sec3_title: '积木式微包架构：想加什么就插什么',
+    sec3_sub: 'Musicoly 的核心能力拆分为独立微包（protocol / driver / hub / connector / ui），与顶层通用 package 生态解耦，任何新能力都能像乐高一样按需装配。',
+    dl_title: '全平台下载', dl_sub: '由 GitHub Actions 自动构建并发布至 Releases。',
+    th_plat: '平台', th_fmt: '产物格式', th_note: '说明',
+    n_win: '免安装解压即用（内置 VC++ 运行库）', n_lin: '支持拖拽导入与实机运行',
+    n_and: '手机 / 平板 / 电视遥控适配', n_ios: '支持 AltStore / SideStore 侧载',
+    cta_rel: '前往 GitHub Releases',
+    sp_title: '赞助支持 · 助力上架应用商店',
+    sp_p: 'Musicoly 永久开源免费。如果有人愿意赞助开发者账号与签名费用，我们将把洁净本地播放器版本正式上架 App Store 与 Google Play，让更多用户一键安装、零门槛体验。',
+    sp_btn: '前往 GitHub 支持 / Star'
+  },
+  en: {
+    nav_demo: 'Live Demo', nav_studio: 'Share Studio', nav_modules: 'Modules', nav_dl: 'Download',
+    hero_title: 'Best of All Worlds.<br><span class="hl">Assemble Your Music Universe.</span>',
+    hero_sub: 'More than a player. Musicoly unites a local lossless library, 11 pluggable feature micro-packages, a QuickJS multi-ecosystem plugin engine, warm washi tactile craft, and share-ready music cards.',
+    cta_dl: 'Download Latest', cta_star: '⭐ Star on GitHub', cta_sponsor: '☕ Sponsor Store Launch',
+    demo_cap: 'Real Linux Release recording: Washi Home → Vinyl Poster → Persona → Receipt → QuickJS Plugin Store',
+    sec1_title: 'Music Cards Built to Be Shared',
+    sec1_sub: '5 curated templates × 4 tactile paper finishes (Washi Warm / Obsidian Vinyl / Celadon Mist / Vermilion Ink). Export crisp 3× PNGs with ready-to-post captions for Xiaohongshu, X, and Instagram.',
+    s1_h: 'Thermal Music Receipt', s1_p: 'Serrated edges, monospace tracklist, LOSSLESS vermilion stamp, and barcode. Turn your top repeats into a crisp receipt.',
+    s2_h: 'Vinyl Poster', s2_p: 'Concentric vinyl grooves, single-direction top light, catalog number, and featured lyric quote—like a limited record-store print.',
+    s3_h: 'Music Persona Card', s3_p: 'Four-axis listening profile with rarity badge, crafted for instant emotional resonance and social sharing.',
+    sec2_title: 'One Engine, Multiple Plugin Ecosystems',
+    sec2_sub: 'Powered by a real QuickJS (flutter_js) sandbox with subscribable JSON plugin stores for audio sources, lyrics, scraping, scrobbling, radio, and podcasts.',
+    pl_h: 'Drag & Drop · Plugin Scraping · Live Sandbox',
+    pl_p: 'Drop folders or FLAC / MP3 / M4A / WAV / OGG / OPUS directly into your library, and enrich covers/lyrics via MusicBrainz, LRCLIB, Last.fm, ListenBrainz, and Discord RPC plugins.',
+    sec3_title: 'Modular Micro-Packages: Plug In What You Need',
+    sec3_sub: 'Core capabilities are split into independent micro-packages (protocol / driver / hub / connector / ui), decoupled from the shared top-level package ecosystem—assemble features like Lego.',
+    dl_title: 'Download Everywhere', dl_sub: 'Automatically built and published via GitHub Actions.',
+    th_plat: 'Platform', th_fmt: 'Format', th_note: 'Notes',
+    n_win: 'Portable zip (VC++ runtime bundled)', n_lin: 'Supports drag-and-drop import',
+    n_and: 'Phone / Tablet / Android TV remote', n_ios: 'Sideload via AltStore / SideStore',
+    cta_rel: 'Open GitHub Releases',
+    sp_title: 'Sponsor Store Publishing',
+    sp_p: 'Musicoly is free and open source forever. With community sponsorship covering developer account and signing fees, we can publish the clean local player edition on the App Store and Google Play.',
+    sp_btn: 'Support / Star on GitHub'
+  }
+};
 
-<section><div class="row">
-<div class="t"><span class="tag">PERSONA</span><h2>你是哪一种听众？</h2><p>根据本地听歌档案生成听歌人格：夜行沉浸度、音质洁癖值、小众挖掘力……附带稀有度徽章。</p></div>
-<img class="shot" src="screenshots/share_persona.png" alt="听歌人格">
-</div></section>
+function setLang(lang) {
+  const dict = I18N[lang] || I18N.zh;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.getAttribute('data-i18n-html');
+    if (dict[k]) el.innerHTML = dict[k];
+  });
+  document.getElementById('langToggle').textContent = lang === 'zh' ? 'EN' : '中文';
+  localStorage.setItem('musicoly_lang', lang);
+}
 
-<section><div class="row r">
-<div class="t"><span class="tag">PLUGINS</span><h2>插件，让它无所不能。</h2><p>内置 QuickJS 引擎，兼容 LX Music、MusicFree、Spotube 插件格式。可以订阅第三方插件仓库，一键安装歌词、刮削、Last.fm 听歌记录、电台播客插件。</p></div>
-<img class="shot" src="screenshots/plugins_store.png" alt="插件商店">
-</div></section>
-
-<section><div class="row">
-<div class="t"><span class="tag">LIBRARY</span><h2>把文件夹拖进来，<br>就是你的曲库。</h2><p>支持 FLAC / MP3 / M4A / WAV / OGG / OPUS，拖拽导入，用插件自动补全封面与元信息。</p></div>
-<img class="shot" src="screenshots/library.png" alt="曲库">
-</div>
-<div class="grid">
-<div class="card"><h3>🎤 逐字歌词</h3><p>LRC / 逐字 / 翻译，桌面歌词悬浮窗。</p></div>
-<div class="card"><h3>🎚️ 10 段均衡器</h3><p>ReplayGain、无缝播放、交叉淡化、变速变调。</p></div>
-<div class="card"><h3>📊 听歌报告</h3><p>热力图、排行与年度总结，一键生成画报。</p></div>
-<div class="card"><h3>☁️ 同步备份</h3><p>WebDAV / Gist 同步歌单与设置。</p></div>
-</div></section>
-
-<section id="download"><h2>下载</h2><p style="color:var(--muted)">前往 Releases 获取最新版本。</p>
-<table>
-<tr><th>平台</th><th>格式</th></tr>
-<tr><td>Windows</td><td>zip 免安装</td></tr>
-<tr><td>Linux</td><td>tar.gz</td></tr>
-<tr><td>Android</td><td>APK</td></tr>
-<tr><td>iOS / iPadOS</td><td>未签名 IPA（AltStore / SideStore）</td></tr>
-</table>
-<div class="btns" style="justify-content:flex-start"><a class="btn p" href="https://github.com/choicenew/musicoly/releases/latest">前往 Releases</a></div>
-</section>
-</div>
-<footer>Musicoly · 开源免费 · <a href="https://github.com/choicenew/musicoly">GitHub</a></footer>
+const saved = localStorage.getItem('musicoly_lang');
+const initial = saved || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+setLang(initial);
+document.getElementById('langToggle').addEventListener('click', () => {
+  setLang(document.documentElement.lang === 'zh-CN' ? 'en' : 'zh');
+});
+</script>
 </body>
 </html>
