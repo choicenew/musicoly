@@ -17,6 +17,17 @@
       "capabilities": ["search", "getStreamUrl", "radio"]
     },
     {
+      "id": "store_podcast_itunes_rss_js",
+      "name": "Podcasts 播客订阅 (iTunes & RSS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "电台播客",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/podcast_itunes_rss_plugin.js",
+      "description": "免 Key 搜索全球播客（iTunes Podcast API），解析 RSS 订阅源并直接播放最新单集音频。",
+      "capabilities": ["search", "getEpisodes", "getStreamUrl", "podcast"]
+    },
+    {
       "id": "store_lastfm_scrobbler",
       "name": "Last.fm Scrobbler (JS)",
       "version": "1.0.0",

@@ -39,7 +39,7 @@ class DefaultSystemPlugin implements UniversalPluginPort {
         creators: CreatorsMatrix(singer: 'Pyro Ensemble'),
         album: 'Pyro Classics',
         durationSeconds: 240,
-        mediaUrl: 'asset://assets/audio/demo.mp3',
+        mediaUrl: 'https://ice6.somafm.com/groovesalad-128-mp3',
       ),
       const MediaEntity(
         id: 'local_demo_2',

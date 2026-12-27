@@ -12,14 +12,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('parseStoreIndexJson parses official docs/plugins/plugins_index.json (9 JS plugins)', () {
+  test('parseStoreIndexJson parses official docs/plugins/plugins_index.json (10 JS plugins)', () {
     final raw = File('docs/plugins/plugins_index.json').readAsStringSync();
     final items = PluginStoreService.parseStoreIndexJson(
       raw,
       sourceUrl: PluginStoreService.defaultOfficialIndexUrl,
     );
-    expect(items.length, 9);
+    expect(items.length, 10);
     expect(items.any((e) => e.id == 'store_radio_browser_js'), isTrue);
+    expect(items.any((e) => e.id == 'store_podcast_itunes_rss_js'), isTrue);
     expect(items.any((e) => e.id == 'store_lastfm_scrobbler'), isTrue);
     expect(items.any((e) => e.id == 'store_listenbrainz_scrobbler'), isTrue);
     expect(items.any((e) => e.id == 'store_discord_rpc'), isTrue);
