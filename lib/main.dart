@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
+import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pyro_music/features/settings/providers/user_preferences_provider.dart';
 import 'package:pyro_music/generated/app_localizations.dart';
@@ -39,6 +40,14 @@ void _logStartup(String message) {
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    if (Platform.isLinux) {
+      try {
+        JustAudioMediaKit.ensureInitialized();
+        _logStartup('JustAudioMediaKit initialized for Linux');
+      } catch (e) {
+        _logStartup('JustAudioMediaKit init failed: $e');
+      }
+    }
     FlutterError.onError = (details) {
       _logStartup('FlutterError: ${details.exceptionAsString()}\n${details.stack}');
     };
