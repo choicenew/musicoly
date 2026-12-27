@@ -167,8 +167,9 @@ class ServiceRegistry {
           }
 
           // 注册到GetIt
-          if (!_getIt.isRegistered(instanceName: '${type}_$platform')) {
-            _getIt.registerSingleton(service,
+          if (!_getIt.isRegistered<BaseService>(
+              instanceName: '${type}_$platform')) {
+            _getIt.registerSingleton<BaseService>(service,
                 instanceName: '${type}_$platform');
           }
 
@@ -227,8 +228,10 @@ class ServiceRegistry {
           await service.dispose();
 
           // 从GetIt中注销
-          if (_getIt.isRegistered(instanceName: '${type}_$platform')) {
-            _getIt.unregister(instanceName: '${type}_$platform');
+          if (_getIt.isRegistered<BaseService>(
+              instanceName: '${type}_$platform')) {
+            _getIt.unregister<BaseService>(
+                instanceName: '${type}_$platform');
           }
 
           debugPrint('已清理服务: $type - $platform');

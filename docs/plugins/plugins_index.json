@@ -3,8 +3,19 @@
   "version": 1,
   "name": "Musicoly 官方开放插件索引 (QuickJS)",
   "description": "社区可订阅的标准 QuickJS 插件目录，涵盖 Scrobbler 上报、元信息/歌词刮削、music-lib/sodam 适配器与外部签名桥接模板。",
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-27",
   "plugins": [
+    {
+      "id": "store_radio_browser_js",
+      "name": "Radio Browser 全球开放电台 (JS)",
+      "version": "1.0.0",
+      "author": "Musicoly Community",
+      "category": "电台播客",
+      "runtime": "pyroJs",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/radio_browser_plugin.js",
+      "description": "免 Key 接入全球开放电台目录（radio-browser.info），搜索并直接播放真实电台音频流。",
+      "capabilities": ["search", "getStreamUrl", "radio"]
+    },
     {
       "id": "store_lastfm_scrobbler",
       "name": "Last.fm Scrobbler (JS)",
