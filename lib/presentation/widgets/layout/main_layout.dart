@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pyro_music/core/config/route_tokens.dart';
+import 'package:pyro_music/generated/app_localizations.dart';
 import 'package:pyro_music/features/player/providers/player_state_provider.dart';
 import 'package:pyro_music/presentation/widgets/player/mini_player.dart';
 import 'package:pyro_music/presentation/widgets/player/side_queue_lyrics_drawer.dart';
@@ -87,29 +88,29 @@ class MainLayout extends ConsumerWidget {
           ),
         ),
       ),
-      destinations: const [
+      destinations: [
         AdaptiveShellDestination(
-          label: '首页',
+          label: AppLocalizations.of(context).nav_home,
           icon: Icons.home_outlined,
           selectedIcon: Icons.home_rounded,
         ),
         AdaptiveShellDestination(
-          label: '曲库',
+          label: AppLocalizations.of(context).nav_library,
           icon: Icons.library_music_outlined,
           selectedIcon: Icons.library_music_rounded,
         ),
         AdaptiveShellDestination(
-          label: '搜索',
+          label: AppLocalizations.of(context).nav_search,
           icon: Icons.search_outlined,
           selectedIcon: Icons.search_rounded,
         ),
         AdaptiveShellDestination(
-          label: '插件',
+          label: AppLocalizations.of(context).nav_plugins,
           icon: Icons.extension_outlined,
           selectedIcon: Icons.extension_rounded,
         ),
         AdaptiveShellDestination(
-          label: '设置',
+          label: AppLocalizations.of(context).nav_settings,
           icon: Icons.settings_outlined,
           selectedIcon: Icons.settings_rounded,
         ),

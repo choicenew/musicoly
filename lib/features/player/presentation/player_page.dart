@@ -134,7 +134,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                   child: Column(
                     children: [
                       Text(
-                        track?.name ?? '暂无播放曲目',
+                        track?.name ?? l10n.no_track_playing,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -148,7 +148,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                       Text(
                         track != null && track.artistNames.isNotEmpty
                             ? track.artistNames.join(', ')
-                            : '从首页电台或曲库点选一首开始播放',
+                            : l10n.player_empty_hint,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 13.5, color: muted),

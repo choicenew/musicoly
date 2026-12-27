@@ -2443,6 +2443,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose Accent Color'**
   String get choose_accent_color;
+
+  /// No description provided for @home_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local lossless library · Washi craft · JS plugin ecosystem'**
+  String get home_subtitle;
+
+  /// No description provided for @action_share_studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt / Poster'**
+  String get action_share_studio;
+
+  /// No description provided for @action_js_store.
+  ///
+  /// In en, this message translates to:
+  /// **'JS Plugin Store'**
+  String get action_js_store;
+
+  /// No description provided for @tooltip_player.
+  ///
+  /// In en, this message translates to:
+  /// **'Now Playing'**
+  String get tooltip_player;
+
+  /// No description provided for @tooltip_share_studio.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Studio'**
+  String get tooltip_share_studio;
+
+  /// No description provided for @card_receipt_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Music Receipt'**
+  String get card_receipt_title;
+
+  /// No description provided for @card_receipt_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermal slip · awaiting plays'**
+  String get card_receipt_desc;
+
+  /// No description provided for @card_vinyl_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vinyl Poster'**
+  String get card_vinyl_title;
+
+  /// No description provided for @card_vinyl_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Record grooves · editorial card'**
+  String get card_vinyl_desc;
+
+  /// No description provided for @card_persona_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Music Persona'**
+  String get card_persona_title;
+
+  /// No description provided for @card_persona_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzed from real listening history'**
+  String get card_persona_desc;
+
+  /// No description provided for @card_widget_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Lockscreen Widget'**
+  String get card_widget_title;
+
+  /// No description provided for @card_widget_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop aesthetic · preview & export'**
+  String get card_widget_desc;
+
+  /// No description provided for @badge_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get badge_pending;
+
+  /// No description provided for @badge_no_data.
+  ///
+  /// In en, this message translates to:
+  /// **'No Data'**
+  String get badge_no_data;
+
+  /// No description provided for @badge_disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Linked'**
+  String get badge_disconnected;
+
+  /// No description provided for @player_empty_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a radio stream or local track from Home'**
+  String get player_empty_hint;
+
+  /// No description provided for @nav_home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get nav_home;
+
+  /// No description provided for @nav_library.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get nav_library;
+
+  /// No description provided for @nav_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get nav_search;
+
+  /// No description provided for @nav_plugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get nav_plugins;
+
+  /// No description provided for @nav_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get nav_settings;
 }
 
 class _AppLocalizationsDelegate

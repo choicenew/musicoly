@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pyro_music/core/design/tactile_widgets.dart';
 import 'package:pyro_music/core/models/home_section_model.dart';
+import 'package:pyro_music/generated/app_localizations.dart';
 import 'ad_banner_section.dart';
 import 'media_carousel_section.dart';
 import 'media_grid_section.dart';
@@ -45,19 +46,20 @@ class HomeSectionRenderer extends StatelessWidget {
   }
 
   Widget _buildQuickActions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         _QuickActionCard(
           icon: Icons.folder_rounded,
-          label: '本地音乐',
+          label: l10n.local_music,
           accent: colorScheme.secondary,
           onTap: () => context.go('/local-music'),
         ),
         const SizedBox(width: 14),
         _QuickActionCard(
           icon: Icons.favorite_rounded,
-          label: '我喜欢的',
+          label: l10n.favorites,
           accent: colorScheme.primary,
           onTap: () => context.go('/favorites'),
         ),

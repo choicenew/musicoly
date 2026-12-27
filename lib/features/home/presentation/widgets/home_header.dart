@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pyro_music/core/design/tactile_widgets.dart';
+import 'package:pyro_music/generated/app_localizations.dart';
 
 /// Polished tactile hero greeting header inspired by 2027 warm washi & micro-skeuomorphic craft.
 class HomeHeader extends StatelessWidget {
@@ -9,8 +10,9 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final greeting = _getGreeting();
+    final greeting = _getGreeting(l10n);
     final ink = TactilePalette.ink(theme.brightness);
     final muted = TactilePalette.muted(theme.brightness);
 
@@ -62,7 +64,7 @@ class HomeHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '本地无损曲库 · 和纸触感 · JS 插件生态已就绪',
+                    l10n.home_subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -75,7 +77,7 @@ class HomeHeader extends StatelessWidget {
               final shareBtn = FilledButton.icon(
                 onPressed: () => context.go('/share-studio?template=receipt'),
                 icon: const Icon(Icons.receipt_long_rounded, size: 17),
-                label: const Text('小票/画报'),
+                label: Text(l10n.action_share_studio),
                 style: FilledButton.styleFrom(
                   backgroundColor: TactilePalette.vermilion,
                   foregroundColor: Colors.white,
@@ -85,7 +87,7 @@ class HomeHeader extends StatelessWidget {
               final storeBtn = FilledButton.tonalIcon(
                 onPressed: () => context.go('/plugins'),
                 icon: const Icon(Icons.storefront_outlined, size: 18),
-                label: const Text('JS 插件商店'),
+                label: Text(l10n.action_js_store),
                 style: FilledButton.styleFrom(
                   backgroundColor: isDark
                       ? TactilePalette.obsidianInkDark.withValues(alpha: 0.08)
@@ -139,14 +141,14 @@ class HomeHeader extends StatelessWidget {
     );
   }
 
-  String _getGreeting() {
+  String _getGreeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
     if (hour < 12) {
-      return '早上好';
+      return l10n.good_morning;
     } else if (hour < 17) {
-      return '下午好';
+      return l10n.good_afternoon;
     } else {
-      return '晚上好';
+      return l10n.good_evening;
     }
   }
 }

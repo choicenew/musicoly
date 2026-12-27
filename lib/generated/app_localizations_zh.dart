@@ -1276,4 +1276,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get choose_accent_color => '选择强调色';
+
+  @override
+  String get home_subtitle => '本地无损曲库 · 和纸触感 · JS 插件生态已就绪';
+
+  @override
+  String get action_share_studio => '小票/画报';
+
+  @override
+  String get action_js_store => 'JS 插件商店';
+
+  @override
+  String get tooltip_player => '播放页';
+
+  @override
+  String get tooltip_share_studio => '音乐画报工坊';
+
+  @override
+  String get card_receipt_title => '听歌小票';
+
+  @override
+  String get card_receipt_desc => '热敏撕纸 · 待积累数据';
+
+  @override
+  String get card_vinyl_title => '黑胶画报';
+
+  @override
+  String get card_vinyl_desc => '唱片纹理 · 策展排版';
+
+  @override
+  String get card_persona_title => '听歌人格';
+
+  @override
+  String get card_persona_desc => '基于真实听歌记录分析';
+
+  @override
+  String get card_widget_title => '锁屏小组件';
+
+  @override
+  String get card_widget_desc => '桌面美学 · 预览导出';
+
+  @override
+  String get badge_pending => '待生成';
+
+  @override
+  String get badge_no_data => '暂无数据';
+
+  @override
+  String get badge_disconnected => '待连接';
+
+  @override
+  String get player_empty_hint => '从首页电台或曲库点选一首开始播放';
+
+  @override
+  String get nav_home => '首页';
+
+  @override
+  String get nav_library => '曲库';
+
+  @override
+  String get nav_search => '搜索';
+
+  @override
+  String get nav_plugins => '插件';
+
+  @override
+  String get nav_settings => '设置';
 }

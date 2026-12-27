@@ -1304,4 +1304,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get choose_accent_color => 'Choose Accent Color';
+
+  @override
+  String get home_subtitle =>
+      'Local lossless library · Washi craft · JS plugin ecosystem';
+
+  @override
+  String get action_share_studio => 'Receipt / Poster';
+
+  @override
+  String get action_js_store => 'JS Plugin Store';
+
+  @override
+  String get tooltip_player => 'Now Playing';
+
+  @override
+  String get tooltip_share_studio => 'Share Studio';
+
+  @override
+  String get card_receipt_title => 'Music Receipt';
+
+  @override
+  String get card_receipt_desc => 'Thermal slip · awaiting plays';
+
+  @override
+  String get card_vinyl_title => 'Vinyl Poster';
+
+  @override
+  String get card_vinyl_desc => 'Record grooves · editorial card';
+
+  @override
+  String get card_persona_title => 'Music Persona';
+
+  @override
+  String get card_persona_desc => 'Analyzed from real listening history';
+
+  @override
+  String get card_widget_title => 'Lockscreen Widget';
+
+  @override
+  String get card_widget_desc => 'Desktop aesthetic · preview & export';
+
+  @override
+  String get badge_pending => 'Pending';
+
+  @override
+  String get badge_no_data => 'No Data';
+
+  @override
+  String get badge_disconnected => 'Not Linked';
+
+  @override
+  String get player_empty_hint =>
+      'Pick a radio stream or local track from Home';
+
+  @override
+  String get nav_home => 'Home';
+
+  @override
+  String get nav_library => 'Library';
+
+  @override
+  String get nav_search => 'Search';
+
+  @override
+  String get nav_plugins => 'Plugins';
+
+  @override
+  String get nav_settings => 'Settings';
 }

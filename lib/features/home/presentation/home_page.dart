@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pyro_music/core/design/tactile_widgets.dart';
 import 'package:pyro_music/features/home_feed/providers/home_feed_provider.dart';
+import 'package:pyro_music/generated/app_localizations.dart';
 import 'widgets/home_header.dart';
 import 'widgets/home_section_renderer.dart';
 
@@ -13,6 +14,7 @@ class HomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final homeFeedState = ref.watch(homeFeedNotifierProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -23,17 +25,17 @@ class HomePage extends ConsumerWidget {
           child: CustomScrollView(
             slivers: [
               SliverAppBar(
-                title: const Text('首页'),
+                title: Text(l10n.home),
                 floating: true,
                 snap: true,
                 actions: [
                   IconButton(
-                    tooltip: '播放页',
+                    tooltip: l10n.tooltip_player,
                     icon: const Icon(Icons.album_outlined),
                     onPressed: () => context.push('/player'),
                   ),
                   IconButton(
-                    tooltip: '音乐画报工坊',
+                    tooltip: l10n.tooltip_share_studio,
                     icon: const Icon(Icons.auto_awesome_outlined),
                     onPressed: () => context.go('/share-studio?template=receipt'),
                   ),
@@ -136,41 +138,42 @@ class _ViralStudioStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final ink = TactilePalette.ink(theme.brightness);
     final muted = TactilePalette.muted(theme.brightness);
 
-    const items = [
+    final items = [
       (
         template: 'receipt',
-        title: '听歌小票',
-        desc: '热敏撕纸 · 待积累数据',
-        badge: '待生成',
+        title: l10n.card_receipt_title,
+        desc: l10n.card_receipt_desc,
+        badge: l10n.badge_pending,
         icon: Icons.receipt_long_rounded,
         accent: TactilePalette.vermilion,
       ),
       (
         template: 'vinyl',
-        title: '黑胶画报',
-        desc: '唱片纹理 · 策展排版',
-        badge: '待生成',
+        title: l10n.card_vinyl_title,
+        desc: l10n.card_vinyl_desc,
+        badge: l10n.badge_pending,
         icon: Icons.album_rounded,
         accent: TactilePalette.brass,
       ),
       (
         template: 'persona',
-        title: '听歌人格',
-        desc: '基于真实听歌记录分析',
-        badge: '暂无数据',
+        title: l10n.card_persona_title,
+        desc: l10n.card_persona_desc,
+        badge: l10n.badge_no_data,
         icon: Icons.psychology_rounded,
         accent: TactilePalette.celadon,
       ),
       (
         template: 'widget',
-        title: '锁屏小组件',
-        desc: '桌面美学 · 预览导出',
-        badge: '待连接',
+        title: l10n.card_widget_title,
+        desc: l10n.card_widget_desc,
+        badge: l10n.badge_disconnected,
         icon: Icons.widgets_rounded,
-        accent: Color(0xFF5C5346),
+        accent: const Color(0xFF5C5346),
       ),
     ];
 
