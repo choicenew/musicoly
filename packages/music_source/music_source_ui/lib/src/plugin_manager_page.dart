@@ -5,8 +5,8 @@ enum PluginRuntimeType {
   pyroJs('JS', 'Pyro JS 标准'),
   lxMusic('LX', 'LX Music (.js)'),
   musicFree('MF', 'MusicFree (.js)'),
-  spotube('Spotube', 'Spotube JS'),
-  legacyHetu('Legacy .ht', '河图兼容 (.ht)');
+  spotube('SP', 'Spotube JS'),
+  legacyHetu('HT', '河图兼容 (.ht)');
 
   final String badge;
   final String label;

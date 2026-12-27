@@ -126,68 +126,72 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
             ),
 
             // Track Info + Waveform Scrubber + Tactile Controls
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: Column(
-                children: [
-                  Text(
-                    track?.name ?? l10n.no_track_playing,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                      color: ink,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    track != null && track.artistNames.isNotEmpty
-                        ? track.artistNames.join(', ')
-                        : '从首页电台或曲库点选一首开始播放',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13.5, color: muted),
-                  ),
-                  const SizedBox(height: 22),
-
-                  // Chime / Shamim inspired vertical waveform progress bar
-                  WaveformProgressBar(
-                    progress: progress,
-                    activeColor: TactilePalette.vermilion,
-                    onSeek: durationMs > 0
-                        ? (v) {
-                            final ms = (v * durationMs).round();
-                            ref.read(playbackStateProvider.notifier).seekTo(Duration(milliseconds: ms));
-                          }
-                        : null,
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+                  child: Column(
                     children: [
                       Text(
-                        _formatDuration(playbackState.position),
+                        track?.name ?? '暂无播放曲目',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 11.5,
-                          color: muted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
+                          color: ink,
                         ),
                       ),
+                      const SizedBox(height: 4),
                       Text(
-                        _formatDuration(playbackState.duration),
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 11.5,
-                          color: muted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        track != null && track.artistNames.isNotEmpty
+                            ? track.artistNames.join(', ')
+                            : '从首页电台或曲库点选一首开始播放',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13.5, color: muted),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 22),
+
+                      // Chime / Shamim inspired vertical waveform progress bar
+                      WaveformProgressBar(
+                        progress: progress,
+                        activeColor: TactilePalette.vermilion,
+                        barCount: 44,
+                        onSeek: durationMs > 0
+                            ? (v) {
+                                final ms = (v * durationMs).round();
+                                ref.read(playbackStateProvider.notifier).seekTo(Duration(milliseconds: ms));
+                              }
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            _formatDuration(playbackState.position),
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 11.5,
+                              color: muted,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          Text(
+                            _formatDuration(playbackState.duration),
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 11.5,
+                              color: muted,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
 
                   // Transport Controls
                   Row(
@@ -247,7 +251,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                       ),
                     ],
                   ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

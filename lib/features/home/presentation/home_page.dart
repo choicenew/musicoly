@@ -28,6 +28,11 @@ class HomePage extends ConsumerWidget {
                 snap: true,
                 actions: [
                   IconButton(
+                    tooltip: '播放页',
+                    icon: const Icon(Icons.album_outlined),
+                    onPressed: () => context.push('/player'),
+                  ),
+                  IconButton(
                     tooltip: '音乐画报工坊',
                     icon: const Icon(Icons.auto_awesome_outlined),
                     onPressed: () => context.go('/share-studio?template=receipt'),

@@ -61,12 +61,14 @@ class TrackTile extends ConsumerWidget {
     final isSelectionMode = selectedItems.isNotEmpty;
 
     return ListTile(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       onTap: isSelectionMode 
         ? () => ref.read(multiSelectProvider.notifier).toggle(track.id)
         : onTap,
       onLongPress: () => ref.read(multiSelectProvider.notifier).toggle(track.id),
       selected: isSelected || isPlaying,
-      selectedTileColor: theme.colorScheme.primaryContainer.withAlpha(0x33),
+      selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.08),
       leading: isSelectionMode 
         ? Checkbox(
             value: isSelected,
@@ -92,14 +94,45 @@ class TrackTile extends ConsumerWidget {
       width: 48,
       height: 48,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: Image.network(
-          track.imageUrl ?? 'assets/album-placeholder.png',
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Image.asset(
-            'assets/album-placeholder.png',
-            fit: BoxFit.cover,
-          ),
+        borderRadius: BorderRadius.circular(12),
+        child: (track.imageUrl != null && track.imageUrl!.startsWith('http'))
+            ? Image.network(
+                track.imageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _buildFallbackArt(),
+              )
+            : _buildFallbackArt(),
+      ),
+    );
+  }
+
+  Widget _buildFallbackArt() {
+    final isRadio = track.platform == 'radio';
+    const accents = [
+      Color(0xFFC84B31),
+      Color(0xFF4F7A70),
+      Color(0xFFB58A44),
+      Color(0xFF5C5346),
+    ];
+    final color = accents[track.id.hashCode.abs() % accents.length];
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.22),
+            color.withValues(alpha: 0.08),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
+      ),
+      child: Center(
+        child: Icon(
+          isRadio ? Icons.radio_rounded : Icons.album_rounded,
+          color: color,
+          size: 22,
         ),
       ),
     );
