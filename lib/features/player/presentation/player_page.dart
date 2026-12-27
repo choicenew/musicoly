@@ -1,5 +1,4 @@
 import 'dart:ui';
-import 'package:audio_player_ui/audio_player_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -21,10 +20,11 @@ import 'package:pyro_music/features/player/presentation/widgets/player_queue_she
 import 'package:pyro_music/features/player/presentation/widgets/audio_effects_dialog.dart';
 import 'package:pyro_music/features/player/presentation/widgets/share_to_device_dialog.dart';
 import 'package:pyro_music/features/player/presentation/widgets/ambient_mesh_background.dart';
-import 'package:pyro_music/features/player/presentation/widgets/music_visualizer_widget.dart';
-import 'package:pyro_music/features/settings/presentation/widgets/equalizer_settings.dart';
 import 'package:pyro_music/features/lyric/presentation/widgets/synced_lyrics_widget.dart';
 import 'package:pyro_music/features/lyric/presentation/widgets/plain_lyrics_widget.dart';
+import 'package:pyro_music/core/design/tactile_haptics.dart';
+import 'package:pyro_music/core/design/tactile_widgets.dart';
+import 'package:pyro_music/core/design/tactile_music_widgets.dart';
 
 
 /// 全屏播放器页面
@@ -44,155 +44,217 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final playbackState = ref.watch(playbackStateProvider);
     final track = playerState.currentTrack;
     final l10n = AppLocalizations.of(context);
-    final lyricController = ref.watch(LyricController.provider);
 
-    if (track != null) {
-      final lyricLines = lyricController.currentLyrics.value?.lines
-              .map(
-                (line) => GlassLyricLine(
-                  timestamp: line.startTime,
-                  text: line.text,
-                  translation: line.translation,
-                ),
-              )
-              .toList() ??
-          const <GlassLyricLine>[];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = TactilePalette.paper(Theme.of(context).brightness);
+    final ink = TactilePalette.ink(Theme.of(context).brightness);
+    final muted = TactilePalette.muted(Theme.of(context).brightness);
 
-      return GlassNowPlayingPage(
-        trackTitle: track.name,
-        artistName: track.artistNames.isNotEmpty
-            ? track.artistNames.join(', ')
-            : 'Unknown Artist',
-        albumName: track.albumName,
-        coverUrl: track.imageUrl,
-        lyrics: lyricLines,
-        onPrevious: () => ref.read(playerStateProvider.notifier).previous(),
-        onNext: () => ref.read(playerStateProvider.notifier).next(),
-        onClose: () => context.pop(),
-      );
-    }
-    
-    if (track == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(l10n.no_track_playing)),
-      );
-    }
-
-    final theme = Theme.of(context);
+    final durationMs = playbackState.duration.inMilliseconds;
+    final positionMs = playbackState.position.inMilliseconds;
+    final progress = durationMs > 0 ? (positionMs / durationMs).clamp(0.0, 1.0) : 0.0;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          _buildBackground(track.imageUrl),
-          SafeArea(
-            child: Column(
-              children: [
-                PlayerHeader(
-                  title: track.name,
-                  artist: track.artistNames.join(', '),
-                  onClose: () => context.pop(),
-                ),
-                const Spacer(),
-                Expanded(
-                  flex: 10,
-                  child: AnimatedCrossFade(
-                    firstChild: PlayerArtwork(
-                      imageUrl: track.imageUrl,
-                      isPlaying: playerState.isPlaying,
-                      onTap: () => setState(() => _showLyrics = true),
-                    ),
-                    secondChild: GestureDetector(
-                      onTap: () => setState(() => _showLyrics = false),
-                      child: _buildLyricsView(),
-                    ),
-                    crossFadeState: _showLyrics 
-                        ? CrossFadeState.showSecond 
-                        : CrossFadeState.showFirst,
-                    duration: const Duration(milliseconds: 300),
+      backgroundColor: bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.keyboard_arrow_down_rounded, color: ink, size: 28),
+                    onPressed: () => context.pop(),
                   ),
-                ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              track.isFavorite ? Icons.favorite : Icons.favorite_border,
-                              color: track.isFavorite ? Colors.red : null,
-                            ),
-                            onPressed: () async {
-                              final success = await ref.read(playlistServiceProvider).toggleFavorite(track.id);
-                              if (success) {
-                                ref.read(playerStateProvider.notifier).refreshCurrentTrack();
-                              }
-                            },
-                          ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Text(
-                                  track.name,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  track.artistNames.join(', '),
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: theme.textTheme.bodySmall?.color,
-                                      ),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.more_vert),
-                            onPressed: () => _showMoreOptions(context, track, ref),
-                          ),
-                        ],
+                  Expanded(
+                    child: Text(
+                      track?.albumName ?? 'NOW PLAYING',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                        color: muted,
                       ),
-                      const SizedBox(height: 32),
-                      const PlayerProgressBar(),
-                      const SizedBox(height: 24),
-                      PlayerControls(
-                        isPlaying: playbackState.playbackState == PlaybackState.playing,
-                        isShuffleEnabled: playbackState.shuffleMode,
-                        repeatMode: playbackState.repeatMode,
-                        onPlayPause: () {
-                          if (playbackState.playbackState == PlaybackState.playing) {
-                            ref.read(playbackStateProvider.notifier).pause();
-                          } else {
-                            ref.read(playbackStateProvider.notifier).resume();
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '歌词',
+                    icon: Icon(
+                      _showLyrics ? Icons.album_rounded : Icons.lyrics_rounded,
+                      color: _showLyrics ? TactilePalette.vermilion : ink,
+                    ),
+                    onPressed: () {
+                      TactileHaptics.detent();
+                      setState(() => _showLyrics = !_showLyrics);
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            // Centerpiece: 3D Acrylic CD Case or Synced Lyrics
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                child: _showLyrics
+                    ? Padding(
+                        key: const ValueKey('lyrics'),
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        child: _buildLyricsView(),
+                      )
+                    : Center(
+                        key: const ValueKey('cd'),
+                        child: AcrylicCdCase(
+                          size: MediaQuery.sizeOf(context).shortestSide.clamp(190.0, 260.0),
+                          isPlaying: playerState.isPlaying,
+                          labelText: track?.name ?? 'Musicoly',
+                          artwork: track?.imageUrl != null && track!.imageUrl!.isNotEmpty
+                              ? CachedNetworkImage(
+                                  imageUrl: track.imageUrl!,
+                                  fit: BoxFit.cover,
+                                )
+                              : null,
+                        ),
+                      ),
+              ),
+            ),
+
+            // Track Info + Waveform Scrubber + Tactile Controls
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              child: Column(
+                children: [
+                  Text(
+                    track?.name ?? l10n.no_track_playing,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    track != null && track.artistNames.isNotEmpty
+                        ? track.artistNames.join(', ')
+                        : '从首页电台或曲库点选一首开始播放',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13.5, color: muted),
+                  ),
+                  const SizedBox(height: 22),
+
+                  // Chime / Shamim inspired vertical waveform progress bar
+                  WaveformProgressBar(
+                    progress: progress,
+                    activeColor: TactilePalette.vermilion,
+                    onSeek: durationMs > 0
+                        ? (v) {
+                            final ms = (v * durationMs).round();
+                            ref.read(playbackStateProvider.notifier).seekTo(Duration(milliseconds: ms));
                           }
-                        },
-                        onNext: () => ref.read(playbackStateProvider.notifier).next(),
-                        onPrevious: () => ref.read(playbackStateProvider.notifier).previous(),
-                        onShuffle: () => ref.read(playbackStateProvider.notifier).toggleShuffle(),
-                        onRepeat: () => ref.read(playbackStateProvider.notifier).toggleRepeatMode(),
+                        : null,
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _formatDuration(playbackState.position),
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 11.5,
+                          color: muted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                      const SizedBox(height: 24),
-                      _buildBottomActions(context, l10n),
+                      Text(
+                        _formatDuration(playbackState.duration),
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 11.5,
+                          color: muted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
+                  const SizedBox(height: 20),
+
+                  // Transport Controls
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      TactilePressSurface(
+                        borderRadius: BorderRadius.circular(999),
+                        padding: const EdgeInsets.all(14),
+                        onTap: track == null
+                            ? null
+                            : () => ref.read(playerStateProvider.notifier).previous(),
+                        child: Icon(Icons.skip_previous_rounded, color: ink, size: 26),
+                      ),
+                      const SizedBox(width: 24),
+                      GestureDetector(
+                        onTap: track == null
+                            ? null
+                            : () {
+                                TactileHaptics.vinylDrop();
+                                if (playerState.isPlaying) {
+                                  ref.read(playerStateProvider.notifier).pause();
+                                } else {
+                                  ref.read(playerStateProvider.notifier).resume();
+                                }
+                              },
+                        child: Container(
+                          width: 68,
+                          height: 68,
+                          decoration: BoxDecoration(
+                            color: isDark ? TactilePalette.obsidianInkDark : const Color(0xFF18181B),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: TactilePalette.vermilion.withValues(alpha: 0.25),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            playerState.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: isDark ? const Color(0xFF18181B) : Colors.white,
+                            size: 36,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      TactilePressSurface(
+                        borderRadius: BorderRadius.circular(999),
+                        padding: const EdgeInsets.all(14),
+                        onTap: track == null
+                            ? null
+                            : () => ref.read(playerStateProvider.notifier).next(),
+                        child: Icon(Icons.skip_next_rounded, color: ink, size: 26),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+
   }
 
   void _showMoreOptions(BuildContext context, TrackModel track, WidgetRef ref) {
@@ -547,8 +609,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
 
   Widget _buildLyricsView() {
-    final lyricController = ref.watch(LyricController.provider);
     final l10n = AppLocalizations.of(context);
+    final lyricController = ref.watch(LyricController.provider);
+    final muted = TactilePalette.muted(Theme.of(context).brightness);
     
     return ValueListenableBuilder(
       valueListenable: lyricController.currentLyrics,
@@ -557,7 +620,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           return Center(
             child: Text(
               l10n.no_lyrics_found,
-              style: const TextStyle(color: Colors.white70),
+              style: TextStyle(color: muted),
             ),
           );
         }
