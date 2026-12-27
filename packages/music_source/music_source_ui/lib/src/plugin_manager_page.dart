@@ -193,14 +193,15 @@ const List<PluginEntry> _kDefaultStoreCatalog = [
     capabilities: ['QuickJS 沙盒', '.js 导入', '歌单搜索'],
   ),
   PluginEntry(
-    id: 'store_spotube_adapter',
-    name: 'Spotube JS 插件适配器',
-    version: '1.5.0',
-    author: 'pyro_spotube_driver',
+    id: 'store_spotube_radio_js',
+    name: 'Spotube · 全球开放电台 (Real JS)',
+    version: '1.0.0',
+    author: 'Musicoly / Spotube JS',
     category: '音源',
     runtime: PluginRuntimeType.spotube,
-    description: '支持运行 Spotube JS 插件包，扩展元数据与第三方音频源生态。',
-    capabilities: ['QuickJS 沙盒', 'manifest.json', '元数据'],
+    sourceUrl: 'https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/spotube_radio_plugin.js',
+    description: '真实遵循 Spotube JS (globalThis.SpotubePlugin) 规范的开放电台插件，免 Key 搜索并直连播放全球电台流。',
+    capabilities: ['search', 'getStreamUrl', 'radio', 'Spotube JS'],
   ),
 ];
 

@@ -124,7 +124,7 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// Tactile 2027 viral-share shortcut strip with rolling odometer digits.
+/// Tactile 2027 viral-share shortcut strip (shows clean empty/skeleton state until real stats exist).
 class _ViralStudioStrip extends StatelessWidget {
   const _ViralStudioStrip();
 
@@ -138,9 +138,8 @@ class _ViralStudioStrip extends StatelessWidget {
       (
         template: 'receipt',
         title: '听歌小票',
-        desc: '热敏撕纸 · 一键晒图',
-        stat: 1248.0,
-        suffix: ' 首',
+        desc: '热敏撕纸 · 待积累数据',
+        badge: '待生成',
         icon: Icons.receipt_long_rounded,
         accent: TactilePalette.vermilion,
       ),
@@ -148,17 +147,15 @@ class _ViralStudioStrip extends StatelessWidget {
         template: 'vinyl',
         title: '黑胶画报',
         desc: '唱片纹理 · 策展排版',
-        stat: 33.3,
-        suffix: ' RPM',
+        badge: '待生成',
         icon: Icons.album_rounded,
         accent: TactilePalette.brass,
       ),
       (
         template: 'persona',
         title: '听歌人格',
-        desc: '深夜黑胶收藏家',
-        stat: 8.0,
-        suffix: '% 稀有',
+        desc: '基于真实听歌记录分析',
+        badge: '暂无数据',
         icon: Icons.psychology_rounded,
         accent: TactilePalette.celadon,
       ),
@@ -166,8 +163,7 @@ class _ViralStudioStrip extends StatelessWidget {
         template: 'widget',
         title: '锁屏小组件',
         desc: '桌面美学 · 预览导出',
-        stat: 86.5,
-        suffix: 'h',
+        badge: '待连接',
         icon: Icons.widgets_rounded,
         accent: Color(0xFF5C5346),
       ),
@@ -207,14 +203,19 @@ class _ViralStudioStrip extends StatelessWidget {
                           ),
                           child: Icon(item.icon, size: 18, color: item.accent),
                         ),
-                        RollingDigitsText(
-                          value: item.stat,
-                          fractionDigits: item.stat % 1 == 0 ? 0 : 1,
-                          suffix: item.suffix,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                            color: item.accent,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: item.accent.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            item.badge,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: item.accent,
+                            ),
                           ),
                         ),
                       ],

@@ -21,9 +21,10 @@ class HomeHeader extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          child: Row(
-            children: [
-              Container(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 620;
+              final iconBox = Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
@@ -44,32 +45,34 @@ class HomeHeader extends StatelessWidget {
                   color: Colors.white,
                   size: 25,
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      greeting,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        color: ink,
-                      ),
+              );
+
+              final greetingColumn = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    greeting,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      color: ink,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '本地无损曲库 · 和纸触感 · JS 插件生态已就绪',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: muted,
-                      ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '本地无损曲库 · 和纸触感 · JS 插件生态已就绪',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: muted,
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              FilledButton.icon(
+                  ),
+                ],
+              );
+
+              final shareBtn = FilledButton.icon(
                 onPressed: () => context.go('/share-studio?template=receipt'),
                 icon: const Icon(Icons.receipt_long_rounded, size: 17),
                 label: const Text('小票/画报'),
@@ -77,9 +80,9 @@ class HomeHeader extends StatelessWidget {
                   backgroundColor: TactilePalette.vermilion,
                   foregroundColor: Colors.white,
                 ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton.tonalIcon(
+              );
+
+              final storeBtn = FilledButton.tonalIcon(
                 onPressed: () => context.go('/plugins'),
                 icon: const Icon(Icons.storefront_outlined, size: 18),
                 label: const Text('JS 插件商店'),
@@ -95,8 +98,41 @@ class HomeHeader extends StatelessWidget {
                     width: 1,
                   ),
                 ),
-              ),
-            ],
+              );
+
+              if (isNarrow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        iconBox,
+                        const SizedBox(width: 14),
+                        Expanded(child: greetingColumn),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [shareBtn, storeBtn],
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  iconBox,
+                  const SizedBox(width: 16),
+                  Expanded(child: greetingColumn),
+                  const SizedBox(width: 10),
+                  shareBtn,
+                  const SizedBox(width: 8),
+                  storeBtn,
+                ],
+              );
+            },
           ),
         ),
       ),

@@ -6,6 +6,17 @@
   "updatedAt": "2026-12-27",
   "plugins": [
     {
+      "id": "store_spotube_radio_js",
+      "name": "Spotube · 全球开放电台 (Real JS)",
+      "version": "1.0.0",
+      "author": "Musicoly / Spotube JS",
+      "category": "音源",
+      "runtime": "spotube",
+      "url": "https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/spotube_radio_plugin.js",
+      "description": "真实遵循 Spotube JS (globalThis.SpotubePlugin) 规范的开放电台插件，免 Key 搜索并直连播放全球电台流。",
+      "capabilities": ["search", "getStreamUrl", "radio", "Spotube JS"]
+    },
+    {
       "id": "store_radio_browser_js",
       "name": "Radio Browser 全球开放电台 (JS)",
       "version": "1.0.0",
