@@ -37,7 +37,9 @@ class PlayerServiceImpl extends PlayerService {
 
   /// 初始化活跃服务
   Future<void> _initializeActiveService() async {
-    final platformId = _platformRegistry.activePlatformId;
+    final platformId = _platformRegistry.activePlatformId.isNotEmpty
+        ? _platformRegistry.activePlatformId
+        : 'native';
     if (platformId.isNotEmpty) {
       final service = _serviceRegistry.getService<PlayerService>(platformId);
       if (service != null && service != _activePlayerService) {

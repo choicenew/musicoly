@@ -23,22 +23,22 @@ class DefaultLocalPlugin implements PluginSourceContract {
   Future<List<HomeSectionModel>> fetchHomeSections() async {
     final recentTracks = <TrackModel>[
       const TrackModel(
-        id: 'local_track_1',
-        platform: 'local',
-        name: 'Pyro Symphony No. 9',
-        artistIds: ['artist_1'],
-        artistNames: ['Pyro Ensemble'],
-        albumName: 'Pyro Classics',
-        durationMs: 240000,
+        id: 'https://ice6.somafm.com/groovesalad-128-mp3',
+        platform: 'radio',
+        name: 'SomaFM · Groove Salad (Live)',
+        artistIds: ['somafm'],
+        artistNames: ['SomaFM Open Radio'],
+        albumName: 'Ambient / Downtempo · 128k MP3',
+        durationMs: 0,
       ),
       const TrackModel(
-        id: 'local_track_2',
-        platform: 'local',
-        name: 'Acoustic Horizon',
-        artistIds: ['artist_2'],
-        artistNames: ['Echo Soundscapes'],
-        albumName: 'Unplugged Sessions',
-        durationMs: 185000,
+        id: 'https://ice6.somafm.com/dronezone-128-mp3',
+        platform: 'radio',
+        name: 'SomaFM · Drone Zone (Live)',
+        artistIds: ['somafm'],
+        artistNames: ['SomaFM Open Radio'],
+        albumName: 'Atmospheric Ambient · 128k MP3',
+        durationMs: 0,
       ),
     ];
 

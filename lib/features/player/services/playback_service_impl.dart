@@ -247,7 +247,11 @@ class PlaybackServiceImpl extends BaseService implements PlayerService {
   @override
   Future<void> initialize() async {
     _trackSourceManager = _serviceRegistry.getService<TrackSourceManager>('track_source_manager');
-    await _player.setAudioSource(_playlist);
+    try {
+      await _player.setAudioSource(_playlist, preload: false);
+    } catch (e) {
+      debugPrint('PlaybackServiceImpl initialize setAudioSource skipped: $e');
+    }
   }
 
   @override
@@ -531,6 +535,11 @@ class PlaybackServiceImpl extends BaseService implements PlayerService {
   }
 
   Future<AudioSource> _createAudioSource(String trackId) async {
+    // Direct HTTP/HTTPS stream (e.g. Radio Browser / Podcast RSS JS plugins)
+    if (trackId.startsWith('http://') || trackId.startsWith('https://')) {
+      return AudioSource.uri(Uri.parse(trackId), tag: trackId);
+    }
+
     // 1. 获取轨道详情
     final entity = await _isar.trackEntitys
         .filter()

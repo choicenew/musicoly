@@ -145,10 +145,6 @@ class ServiceRegistry {
     for (final type in _serviceFactories.keys) {
       for (final platform in _serviceFactories[type]!.keys) {
         final typeName = type.toString();
-        if (typeName == 'PlaybackServiceImpl') {
-          onLog?.call('ServiceRegistry: deferring $typeName - $platform');
-          continue;
-        }
         try {
           onLog?.call('ServiceRegistry: creating $typeName - $platform');
           final factory = _serviceFactories[type]![platform]!;
