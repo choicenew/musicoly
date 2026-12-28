@@ -73,6 +73,17 @@ class PluginEntry {
 /// Curated open-source JS plugin store catalog (safe & legal defaults).
 const List<PluginEntry> _kDefaultStoreCatalog = [
   PluginEntry(
+    id: 'store_telegram_channel_js',
+    name: 'Telegram 私有频道云曲库 (JS)',
+    version: '1.0.0',
+    author: 'Musicoly Community (inspired by TeleMusic)',
+    category: '音源',
+    runtime: PluginRuntimeType.pyroJs,
+    sourceUrl: 'https://raw.githubusercontent.com/choicenew/musicoly/main/docs/plugins/telegram_channel_plugin.js',
+    description: '通过 Telegram Bot API 读取私有频道/群组中的音频文件，把你的 Telegram 变成免服务器个人云音乐库。',
+    capabilities: ['search', 'getStreamUrl', 'cloud', 'telegram'],
+  ),
+  PluginEntry(
     id: 'store_spotube_radio_js',
     name: 'Spotube · 全球开放电台 (Real JS)',
     version: '1.0.0',
